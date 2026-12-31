@@ -289,6 +289,19 @@ footer,
     margin-left: 16px;
 }
 
+#magpie-holidays {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: #2b5779;
+    font: inherit;
+    cursor: pointer;
+}
+
+#magpie-holidays span {
+    text-decoration: underline;
+}
+
 .swatch {
     width: 18px;
     height: 18px;
@@ -412,6 +425,10 @@ footer,
     cursor: pointer;
 }
 
+#day-title {
+    margin: 0;
+}
+
 #day-holidays {
     display: grid;
     gap: 16px;
@@ -425,6 +442,16 @@ footer,
 #day-dialog .holiday-card img {
     width: 100%;
     height: min(320px, 45vh);
+}
+
+/* Вертыкальнае фота: вышэйшая рамка, каб птушка была відаць цалкам */
+.holiday-card .fixed-photo {
+    object-position: center 30%;
+}
+
+#day-dialog .holiday-card .fixed-photo {
+    height: auto;
+    aspect-ratio: 8 / 7;
 }
 
 #day-dialog .holiday-text {

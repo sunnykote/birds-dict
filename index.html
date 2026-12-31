@@ -54,7 +54,7 @@
         <span class="legend"><span class="swatch folk"></span>народнае свята</span>
         <span class="legend"><span class="swatch modern"></span>сучасны дзень птушак</span>
         <span class="legend"><span class="swatch mixed"></span>і тое, і другое</span>
-        <span class="legend"><img src="magpie.svg" alt="" width="28" height="20">Сарока</span>
+        <button type="button" id="magpie-holidays" class="legend" title="Паказаць усе святы сарокі"><img src="magpie.svg" alt="" width="28" height="20"><span>Сарока</span></button>
     </p>
     <div id="months"></div>
 </section>
@@ -62,6 +62,7 @@
 <dialog id="day-dialog" aria-label="Птушынае свята">
     <div class="day-dialog-inner">
         <button type="button" id="close-day">Закрыць</button>
+        <h2 id="day-title" hidden></h2>
         <div id="day-holidays"></div>
     </div>
 </dialog>

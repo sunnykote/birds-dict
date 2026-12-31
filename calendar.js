@@ -10,14 +10,31 @@ let listScroll = 0;
 const MAIN_COUNTRIES = ["Беларусь", "Украіна", "Расія", "Польшча", "Увесь свет"]; // астатнія — пад кнопкай «Іншыя краіны»
 const chosenCountries = new Set(); // пусты набор азначае ўсе краіны
 
-function openDay(time, holidays) {
+function openHolidays(holidays, title = "") {
     const cards = holidays.map(holiday => {
         const card = element("article", "holiday-card");
-        fillHoliday(card, holiday, holidayDay(time));
+        fillHoliday(card, holiday, holidayDay(holiday.time));
         return card;
     });
     document.getElementById("day-holidays").replaceChildren(...cards);
+    const heading = document.getElementById("day-title");
+    heading.textContent = title;
+    heading.hidden = !title;
     dayDialog.showModal();
+    dayDialog.scrollTop = 0;
+}
+
+function isMagpieHoliday(holiday) {
+    return holiday.species.includes("Pica pica");
+}
+
+// Усе святы сарокі за год, незалежна ад выбраных краін.
+function openMagpieHolidays() {
+    const holidays = holidaysInYear(calendarYear)
+        .filter(isMagpieHoliday)
+        .sort((a, b) => a.time - b.time)
+        .map(holiday => ({ ...holiday, species: ["Pica pica"] }));
+    openHolidays(holidays, `Святы сарокі, ${calendarYear} год`);
 }
 
 function dayKind(holidays) {
@@ -44,11 +61,11 @@ function createMonth(year, month, holidaysByTime, today) {
             const names = holidays.map(holiday => holiday.name).join("; ");
             cell.type = "button";
             cell.classList.add("bird-day", dayKind(holidays));
-            if (holidays.some(holiday => holiday.species.includes("Pica pica"))) cell.classList.add("magpie-day");
+            if (holidays.some(isMagpieHoliday)) cell.classList.add("magpie-day");
             cell.title = names;
             if (holidays.length > 1) cell.dataset.count = holidays.length;
             cell.setAttribute("aria-label", `${holidayDay(time)}: ${names}`);
-            cell.addEventListener("click", () => openDay(time, holidays));
+            cell.addEventListener("click", () => openHolidays(holidays));
         }
         grid.append(cell);
     }
@@ -130,6 +147,7 @@ function showCurrentView() {
 
 document.getElementById("previous-year").addEventListener("click", () => changeYear(-1));
 document.getElementById("next-year").addEventListener("click", () => changeYear(1));
+document.getElementById("magpie-holidays").addEventListener("click", openMagpieHolidays);
 document.getElementById("close-day").addEventListener("click", () => dayDialog.close());
 dayDialog.addEventListener("click", event => {
     if (event.target === dayDialog) dayDialog.close(); // клік па фоне вакол акна

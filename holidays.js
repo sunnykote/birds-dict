@@ -30,6 +30,13 @@ const EXTRA_BIRDS = [
     { la: "Gallus gallus", en: "Red Junglefowl", ebird: "redjun", inat: "882" }
 ];
 
+// Пастаяннае фота для 10 жніўня, абранае ўручную: НЕ МЯНЯЦЬ. Копія ляжыць у праекце.
+const PIGEON_PHOTO = {
+    url: "photos/holub-10-08.jpg",
+    attribution: "(c) jack_x585, some rights reserved (CC BY-NC)",
+    page: "https://www.inaturalist.org/observations/144723973"
+};
+
 // Парадак важны: калі на адзін дзень прыпадае некалькі святаў, першым ідзе тое, што вышэй.
 // Спачатку Беларусь, потым Украіна, Расія, Польшча і астатні свет.
 const HOLIDAYS = [
@@ -138,7 +145,7 @@ const HOLIDAYS = [
     { country: "Кітай", date: [3, 20], name: "Дзень птушак у Гуандуне", note: "Тыдзень аховы птушак, з 20 па 26 сакавіка", species: ANY_BIRD },
     { country: "Японія", date: [1, 7], name: "Абмен гілямі ў Дадзайфу", note: "Драўлянага гіля мяняюць, каб няшчасце стала няпраўдай", folk: true, species: ["Pyrrhula pyrrhula"] },
     { country: "Японія", date: [1, 24], name: "Абмен гілямі ў Токіа", note: "Святыня Камэйда, 24 і 25 студзеня", folk: true, species: ["Pyrrhula pyrrhula"] },
-    { country: "Японія", date: [8, 10], name: "Дзень суіснавання птушак і людзей", note: "8 і 10 па-японску гучаць як «хато» — голуб", species: ["Columba livia"] },
+    { country: "Японія", date: [8, 10], name: "Дзень суіснавання птушак і людзей", note: "8 і 10 па-японску гучаць як «хато» — голуб", species: ["Columba livia"], photo: PIGEON_PHOTO },
     { country: "Індыя", date: [1, 14], name: "Гхугхуція", note: "Дзеці клічуць варон і частуюць іх печывам", folk: true, species: ["Corvus macrorhynchos"] },
     // Непальскі каляндар браўзеры не ведаюць: новыя гады дапісваць уручную. 2027 — папярэдняя дата.
     { country: "Непал", date: { years: { 2026: [11, 7], 2027: [10, 27] } }, name: "Кааг Тыхар, дзень варон", note: "Варон частуюць як вестуноў бога Ямы", folk: true, species: ["Corvus splendens"] },
@@ -254,10 +261,10 @@ function loadImage(url, alt) {
     });
 }
 
-async function addHolidayPhoto(box, credit, bird) {
+async function addHolidayPhoto(box, credit, bird, fixedPhoto) {
     credit.textContent = "Фота загружаецца…";
     try {
-        let photos = await loadMedia(bird, "photo", { urgent: true });
+        let photos = fixedPhoto ? [fixedPhoto] : await loadMedia(bird, "photo", { urgent: true });
         if (photos.length === 0) {
             credit.textContent = "Фота не знайшлося";
             return;
@@ -265,7 +272,9 @@ async function addHolidayPhoto(box, credit, bird) {
         for (let attempt = 1; ; attempt += 1) {
             const photo = pickRandom(photos);
             try {
-                box.prepend(await loadImage(photo.url, bird.be || bird.en));
+                const image = await loadImage(photo.url, bird.be || bird.en);
+                if (fixedPhoto) image.classList.add("fixed-photo");
+                box.prepend(image);
                 showCredit(credit, photo);
                 return;
             } catch (error) {
@@ -276,7 +285,7 @@ async function addHolidayPhoto(box, credit, bird) {
     } catch (error) {
         const retry = element("button", "holiday-more", "Фота не загрузілася. Паспрабаваць яшчэ раз");
         retry.type = "button";
-        retry.addEventListener("click", () => addHolidayPhoto(box, credit, bird));
+        retry.addEventListener("click", () => addHolidayPhoto(box, credit, bird, fixedPhoto));
         credit.replaceChildren(retry);
     }
 }
@@ -296,7 +305,7 @@ async function fillHoliday(box, holiday, when) {
     box.replaceChildren(text);
     box.hidden = false;
 
-    await addHolidayPhoto(box, credit, bird);
+    await addHolidayPhoto(box, credit, bird, holiday.photo);
 }
 
 const upcomingHoliday = nextHoliday(new Date());
@@ -311,7 +320,7 @@ function showUpcomingHoliday() {
     const others = sameDay.slice(1).map(holiday => `${holiday.name} (${holiday.country})`).join(", ");
     const more = element("button", "holiday-more", `Яшчэ ў гэты дзень: ${others}`);
     more.type = "button";
-    more.addEventListener("click", () => openDay(time, sameDay)); // openDay — у calendar.js
+    more.addEventListener("click", () => openHolidays(sameDay)); // openHolidays — у calendar.js
     box.querySelector(".holiday-credit").before(more);
 }
 
