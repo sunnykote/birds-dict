@@ -9,32 +9,21 @@ let calendarYear = new Date(upcomingHoliday.time).getUTCFullYear();
 let listScroll = 0;
 const MAIN_COUNTRIES = ["Беларусь", "Украіна", "Расія", "Польшча", "Увесь свет"]; // астатнія — пад кнопкай «Іншыя краіны»
 const chosenCountries = new Set(); // пусты набор азначае ўсе краіны
+let onlyMagpies = false; // уключаецца кнопкай «Сарока» ў легендзе
 
-function openHolidays(holidays, title = "") {
+function openHolidays(holidays) {
     const cards = holidays.map(holiday => {
         const card = element("article", "holiday-card");
         fillHoliday(card, holiday, holidayDay(holiday.time));
         return card;
     });
     document.getElementById("day-holidays").replaceChildren(...cards);
-    const heading = document.getElementById("day-title");
-    heading.textContent = title;
-    heading.hidden = !title;
     dayDialog.showModal();
     dayDialog.scrollTop = 0;
 }
 
 function isMagpieHoliday(holiday) {
     return holiday.species.includes("Pica pica");
-}
-
-// Усе святы сарокі за год, незалежна ад выбраных краін.
-function openMagpieHolidays() {
-    const holidays = holidaysInYear(calendarYear)
-        .filter(isMagpieHoliday)
-        .sort((a, b) => a.time - b.time)
-        .map(holiday => ({ ...holiday, species: ["Pica pica"] }));
-    openHolidays(holidays, `Святы сарокі, ${calendarYear} год`);
 }
 
 function dayKind(holidays) {
@@ -74,6 +63,7 @@ function createMonth(year, month, holidaysByTime, today) {
 }
 
 function isChosen(holiday) {
+    if (onlyMagpies) return isMagpieHoliday(holiday);
     return chosenCountries.size === 0 || chosenCountries.has(holiday.country);
 }
 
@@ -86,22 +76,32 @@ function createFilter() {
 
     const others = [...buttons.keys()].filter(country => !MAIN_COUNTRIES.includes(country));
     const more = element("button", "more-countries", `Іншыя краіны (${others.length})`);
+    const magpies = document.getElementById("magpie-filter");
     let expanded = false;
 
     function update() {
         more.setAttribute("aria-expanded", expanded);
         // Выбраная краіна застаецца бачнай і ў згорнутым спісе
         others.forEach(country => { buttons.get(country).hidden = !expanded && !chosenCountries.has(country); });
-        all.setAttribute("aria-pressed", chosenCountries.size === 0);
+        all.setAttribute("aria-pressed", chosenCountries.size === 0 && !onlyMagpies);
+        magpies.setAttribute("aria-pressed", onlyMagpies);
         buttons.forEach((button, country) => button.setAttribute("aria-pressed", chosenCountries.has(country)));
         renderCalendar();
     }
 
     all.addEventListener("click", () => {
         chosenCountries.clear();
+        onlyMagpies = false;
+        update();
+    });
+    // Сарокі і краіны не спалучаюцца: выбар аднаго скідвае другое
+    magpies.addEventListener("click", () => {
+        onlyMagpies = !onlyMagpies;
+        chosenCountries.clear();
         update();
     });
     buttons.forEach((button, country) => button.addEventListener("click", () => {
+        onlyMagpies = false;
         if (!chosenCountries.delete(country)) chosenCountries.add(country);
         update();
     }));
@@ -117,7 +117,8 @@ function createFilter() {
 
 function renderCalendar() {
     const holidaysByTime = new Map();
-    holidaysInYear(calendarYear).filter(isChosen).forEach(holiday => {
+    holidaysInYear(calendarYear).filter(isChosen).forEach(found => {
+        const holiday = onlyMagpies ? { ...found, species: ["Pica pica"] } : found;
         holidaysByTime.set(holiday.time, [...(holidaysByTime.get(holiday.time) || []), holiday]);
     });
     const now = new Date();
@@ -147,7 +148,6 @@ function showCurrentView() {
 
 document.getElementById("previous-year").addEventListener("click", () => changeYear(-1));
 document.getElementById("next-year").addEventListener("click", () => changeYear(1));
-document.getElementById("magpie-holidays").addEventListener("click", openMagpieHolidays);
 document.getElementById("close-day").addEventListener("click", () => dayDialog.close());
 dayDialog.addEventListener("click", event => {
     if (event.target === dayDialog) dayDialog.close(); // клік па фоне вакол акна
