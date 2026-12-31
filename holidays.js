@@ -1,10 +1,34 @@
-// Дні птушак. Дата: [месяц, дзень], { month, weekday, nth } (0 = нядзеля, 6 = субота)
-// або { lunar, month, day, shift } паводле месяцавага календара: "chinese" ці "dangi" (карэйскі).
+// Дні птушак. Дата: [месяц, дзень], { month, weekday, nth } (0 = нядзеля, 6 = субота; nth: -1 — апошні ў месяцы)
+// або { calendar, month, day, shift } паводле іншага календара: "chinese", "dangi" (карэйскі), "persian",
+// { month, rooster: true } — першы ў месяцы дзень Пеўня ўсходняга 12-дзённага цыкла,
+// або { years: { год: [месяц, дзень] } }, калі дату на кожны год трэба ўпісваць уручную.
 // Калі відаў некалькі, птушка выбіраецца выпадкова. folk — народнае свята, без яго — сучасны дзень птушак.
 const ANY_BIRD = ["Upupa epops", "Alcedo atthis", "Merops apiaster", "Pyrrhula pyrrhula", "Carduelis carduelis", "Erithacus rubecula"];
 const SONGBIRDS = ["Luscinia luscinia", "Turdus philomelos", "Sylvia atricapilla", "Fringilla coelebs"];
 const WINTER_BIRDS = ["Pyrrhula pyrrhula", "Bombycilla garrulus", "Parus major"];
 const MIGRANTS = ["Hirundo rustica", "Grus grus", "Ciconia ciconia", "Cuculus canorus"];
+
+// Птушкі святаў, якіх няма ў слоўніку: паказваюцца з англійскай назвай.
+const EXTRA_BIRDS = [
+    { la: "Aptenodytes forsteri", en: "Emperor Penguin", ebird: "emppen1", inat: "3820" },
+    { la: "Spheniscus demersus", en: "African Penguin", ebird: "jacpen1", inat: "3813" },
+    { la: "Pygoscelis adeliae", en: "Adelie Penguin", ebird: "adepen1", inat: "3810" },
+    { la: "Struthio camelus", en: "Common Ostrich", ebird: "ostric2", inat: "20526" },
+    { la: "Pharomachrus mocinno", en: "Resplendent Quetzal", ebird: "resque1", inat: "20856" },
+    { la: "Turdus rufiventris", en: "Rufous-bellied Thrush", ebird: "rubthr1", inat: "12738" },
+    { la: "Pithecophaga jefferyi", en: "Philippine Eagle", ebird: "grpeag1", inat: "5413" },
+    { la: "Archilochus colubris", en: "Ruby-throated Hummingbird", ebird: "rthhum", inat: "6432" },
+    { la: "Selasphorus rufus", en: "Rufous Hummingbird", ebird: "rufhum", inat: "6363" },
+    { la: "Vultur gryphus", en: "Andean Condor", ebird: "andcon1", inat: "4747" },
+    { la: "Casuarius casuarius", en: "Southern Cassowary", ebird: "soucas1", inat: "20500" },
+    { la: "Grus americana", en: "Whooping Crane", ebird: "whocra", inat: "34" },
+    { la: "Grus nigricollis", en: "Black-necked Crane", ebird: "blncra1", inat: "25" },
+    { la: "Corvus splendens", en: "House Crow", ebird: "houcro1", inat: "8031" },
+    { la: "Corvus macrorhynchos", en: "Large-billed Crow", ebird: "labcro1", inat: "8026" },
+    { la: "Padda oryzivora", en: "Java Sparrow", ebird: "javspa", inat: "72992" },
+    { la: "Furnarius rufus", en: "Rufous Hornero", ebird: "rufhor2", inat: "11275" },
+    { la: "Gallus gallus", en: "Red Junglefowl", ebird: "redjun", inat: "882" }
+];
 
 // Парадак важны: калі на адзін дзень прыпадае некалькі святаў, першым ідзе тое, што вышэй.
 // Спачатку Беларусь, потым Украіна, Расія, Польшча і астатні свет.
@@ -44,6 +68,7 @@ const HOLIDAYS = [
     { country: "Расія", date: [3, 14], name: "Жаўрукі", note: "Веснавыя птушкі абвяшчаюць прыход вясны", folk: true, species: ["Alauda arvensis"] },
     { country: "Расія", date: [3, 17], name: "Герасім-гракоўнік", note: "Пяклі печыва ў выглядзе гракоў", folk: true, species: ["Corvus frugilegus"] },
     { country: "Расія", date: [3, 22], name: "Саракі", note: "Сорак птушак прылятае", folk: true, species: ["Alauda arvensis"] },
+    { country: "Расія", date: [4, 1], name: "Дзень птушак", species: ANY_BIRD },
     { country: "Расія", date: [4, 7], name: "Дабравешчанне", note: "На Дабравешчанне сустракай буслоў", folk: true, species: ["Ciconia ciconia"] },
     { country: "Расія", date: [4, 17], name: "Іосіф-Песняпевец", note: "Жураўлі вяртаюцца з поўдня", folk: true, species: ["Grus grus"] },
     { country: "Расія", date: [4, 27], name: "Мартын, крумкачова свята", note: "Крумкачу выстаўлялі кашу", folk: true, species: ["Corvus corax"] },
@@ -77,7 +102,7 @@ const HOLIDAYS = [
     { country: "Увесь свет", date: { month: 10, weekday: 6, nth: 2 }, name: "Сусветны дзень мігрыруючых птушак", species: MIGRANTS },
     { country: "Вялікабрытанія", date: [12, 21], name: "Дзень малінаўкі", species: ["Erithacus rubecula"] },
     { country: "Аргенціна", date: [1, 10], name: "Сусветны дзень птушак", species: ANY_BIRD },
-    { country: "Аргенціна", date: [10, 5], name: "Нацыянальны дзень птушкі", species: ["Hirundo rustica"] },
+    { country: "Аргенціна", date: [10, 5], name: "Нацыянальны дзень птушкі", species: ["Furnarius rufus"] },
     { country: "Германія", date: { month: 1, weekday: 0, nth: 2 }, name: "Гадзіна зімовых птушак", note: "Апошні дзень зімовага ўліку птушак у садах", species: WINTER_BIRDS },
     { country: "Германія", date: { month: 5, weekday: 0, nth: 2 }, name: "Гадзіна садовых птушак", note: "Апошні дзень веснавога ўліку птушак у садах", species: ["Turdus merula", "Passer domesticus", "Parus major"] },
     { country: "Італія", date: [1, 29], name: "Дні чорнага дразда", note: "Паводле легенды, тры самыя халодныя дні зімы", folk: true, species: ["Turdus merula"] },
@@ -95,9 +120,41 @@ const HOLIDAYS = [
     { country: "ЗША", date: [9, 29], name: "Дзень гусі", species: ["Anser anser"] },
     { country: "ЗША", date: [12, 14], name: "Калядны ўлік птушак", note: "З 14 снежня па 5 студзеня", species: WINTER_BIRDS },
     { country: "Увесь свет", date: [5, 31], name: "Сусветны дзень папугая", species: ["Psittacula krameri"] },
-    { country: "Кітай", date: { lunar: "chinese", month: 7, day: 7 }, name: "Цысі, свята сарок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
-    { country: "Карэя", date: { lunar: "dangi", month: 7, day: 7 }, name: "Чхільсок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
-    { country: "Карэя", date: { lunar: "dangi", month: 1, day: 1, shift: -1 }, name: "Сарочы Новы год", note: "Пярэдадзень карэйскага Новага года", folk: true, species: ["Pica pica"] }
+    { country: "Кітай", date: { calendar: "chinese", month: 7, day: 7 }, name: "Цысі, свята сарок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 7, day: 7 }, name: "Чхільсок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 1, day: 1, shift: -1 }, name: "Сарочы Новы год", note: "Пярэдадзень карэйскага Новага года", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 3, day: 3 }, name: "Самджыннал", note: "Ластаўкі вяртаюцца з поўдня", folk: true, species: ["Hirundo rustica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 9, day: 9 }, name: "Чунъянджоль", note: "Ластаўкі адлятаюць на поўдзень", folk: true, species: ["Hirundo rustica"] },
+    { country: "Кітай", date: { calendar: "chinese", month: 2, day: 1 }, name: "Ганьняацзе, птушынае свята народа яа", note: "Птушак частуюць рысавымі аладкамі, каб не дзяўблі пасевы", folk: true, species: ANY_BIRD },
+    { country: "Кітай", date: [3, 20], name: "Дзень птушак у Гуандуне", note: "Тыдзень аховы птушак, з 20 па 26 сакавіка", species: ANY_BIRD },
+    { country: "Японія", date: [1, 7], name: "Абмен гілямі ў Дадзайфу", note: "Драўлянага гіля мяняюць, каб няшчасце стала няпраўдай", folk: true, species: ["Pyrrhula pyrrhula"] },
+    { country: "Японія", date: [1, 24], name: "Абмен гілямі ў Токіа", note: "Святыня Камэйда, 24 і 25 студзеня", folk: true, species: ["Pyrrhula pyrrhula"] },
+    { country: "Японія", date: [8, 10], name: "Дзень суіснавання птушак і людзей", note: "8 і 10 па-японску гучаць як «хато» — голуб", species: ["Columba livia"] },
+    { country: "Індыя", date: [1, 14], name: "Гхугхуція", note: "Дзеці клічуць варон і частуюць іх печывам", folk: true, species: ["Corvus macrorhynchos"] },
+    // Непальскі каляндар браўзеры не ведаюць: новыя гады дапісваць уручную. 2027 — папярэдняя дата.
+    { country: "Непал", date: { years: { 2026: [11, 7], 2027: [10, 27] } }, name: "Кааг Тыхар, дзень варон", note: "Варон частуюць як вестуноў бога Ямы", folk: true, species: ["Corvus splendens"] },
+    { country: "Манголія", date: { month: 10, weekday: 6, nth: 1 }, name: "Фестываль арлоў-маркутаў", note: "Паляўнічыя з маркутамі ў Баян-Улгіі", species: ["Aquila chrysaetos"] },
+    { country: "Іран", date: { calendar: "persian", month: 9, day: 3 }, name: "Нацыянальны дзень назірання за птушкамі", species: ANY_BIRD },
+    { country: "Японія", date: { month: 11, rooster: true }, name: "Торы-но-іці, дзень Пеўня", note: "Першы дзень Пеўня ў лістападзе; паўтараецца праз 12 дзён", folk: true, species: ["Gallus gallus"] },
+    { country: "Японія", date: [10, 24], name: "Дзень рысаўкі", species: ["Padda oryzivora"] },
+    { country: "Бутан", date: [11, 11], name: "Фестываль чарнашыйных жураўлёў", note: "Жураўлі прылятаюць на зімоўку ў даліну Пхабджыкха", species: ["Grus nigricollis"] },
+    { country: "Увесь свет", date: [1, 20], name: "Дзень ведаў пра пінгвінаў", species: ["Spheniscus demersus", "Aptenodytes forsteri"] },
+    { country: "Увесь свет", date: [4, 25], name: "Сусветны дзень пінгвінаў", note: "У гэты час пінгвіны Адэлі сыходзяць на поўнач", species: ["Pygoscelis adeliae"] },
+    { country: "ЗША", date: [5, 28], name: "Дзень амерыканскага жураўля", species: ["Grus americana"] },
+    { country: "ЗША", date: { month: 9, weekday: 6, nth: 1 }, name: "Нацыянальны дзень калібры", species: ["Archilochus colubris", "Selasphorus rufus"] },
+    { country: "Эквадор", date: [7, 7], name: "Нацыянальны дзень андскага кондара", species: ["Vultur gryphus"] },
+    { country: "Аўстралія", date: [9, 26], name: "Сусветны дзень казуара", species: ["Casuarius casuarius"] },
+    { country: "Увесь свет", date: [2, 2], name: "Сусветны дзень страуса", species: ["Struthio camelus"] },
+    { country: "Гватэмала", date: [9, 5], name: "Нацыянальны дзень кетцаля", species: ["Pharomachrus mocinno"] },
+    { country: "Германія", date: [1, 25], name: "Птушынае вяселле", note: "Свята лужыцкіх сербаў: крумкач жэніцца з сарокай", folk: true, species: ["Pica pica", "Corvus corax"] },
+    { country: "Балгарыя", date: [3, 1], name: "Баба Марта", note: "Марцяніцу носяць, пакуль не ўбачаць бусла ці ластаўку", folk: true, species: ["Ciconia ciconia", "Hirundo rustica"] },
+    { country: "Грэцыя", date: [3, 1], name: "Хелідонізма", note: "Дзеці спяваюць вясновыя песні пра ластаўку", folk: true, species: ["Hirundo rustica"] },
+    { country: "Вялікабрытанія", date: { month: 1, weekday: 0, nth: -1 }, name: "Вялікі ўлік садовых птушак", note: "Апошні дзень трохдзённага ўліку", species: ["Erithacus rubecula", "Passer domesticus", "Cyanistes caeruleus"] },
+    { country: "Японія", date: [7, 7], name: "Танабата", note: "Сарокі дапамагаюць закаханым перайсці Млечны Шлях", folk: true, species: ["Pica pica"] },
+    { country: "В'етнам", date: { calendar: "chinese", month: 7, day: 7 }, name: "Тхат Ціт", note: "В'етнамскі варыянт свята Цысі", folk: true, species: ["Pica pica"] },
+    { country: "Філіпіны", date: [6, 4], name: "Тыдзень філіпінскага арла", note: "З 4 па 10 чэрвеня", species: ["Pithecophaga jefferyi"] },
+    { country: "Бразілія", date: [10, 5], name: "Дзень птушкі", species: ["Turdus rufiventris"] },
+    { country: "Увесь свет", date: [7, 7], name: "Міжнародны дзень андскага кондара", species: ["Vultur gryphus"] }
 ];
 
 const MONTHS = ["студзеня", "лютага", "сакавіка", "красавіка", "мая", "чэрвеня",
@@ -105,29 +162,39 @@ const MONTHS = ["студзеня", "лютага", "сакавіка", "кра�
 
 // Дні лічацца ў UTC, каб пераход на летні час не збіваў рознасць.
 const DAY_MS = 86400000;
-const lunarCache = new Map();
+const calendarCache = new Map();
 
-// Шукае дзень месяцавага календара з дапамогай браўзера; null, калі ён такога календара не ведае.
-function lunarTime({ lunar, month, day, shift = 0 }, year) {
-    const key = [lunar, month, day, shift, year].join();
-    if (!lunarCache.has(key)) {
-        const format = new Intl.DateTimeFormat(`en-u-ca-${lunar}`, { month: "numeric", day: "numeric", timeZone: "UTC" });
+// Шукае дзень іншага календара з дапамогай браўзера; null, калі ён такога календара не ведае.
+function calendarTime({ calendar, month, day, shift = 0 }, year) {
+    const key = [calendar, month, day, shift, year].join();
+    if (!calendarCache.has(key)) {
+        const format = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, { month: "numeric", day: "numeric", timeZone: "UTC" });
         let found = null;
-        if (format.resolvedOptions().calendar === lunar) {
+        if (format.resolvedOptions().calendar === calendar) {
             for (let time = Date.UTC(year, 0, 1); time < Date.UTC(year + 1, 0, 1) && found === null; time += DAY_MS) {
                 const parts = Object.fromEntries(format.formatToParts(time).map(part => [part.type, part.value]));
                 // Устаўны месяц мае выгляд "7bis" і таму не супадае.
                 if (parts.month === String(month) && parts.day === String(day)) found = time + shift * DAY_MS;
             }
         }
-        lunarCache.set(key, found);
+        calendarCache.set(key, found);
     }
-    return lunarCache.get(key);
+    return calendarCache.get(key);
 }
 
 function holidayTime(date, year) {
     if (Array.isArray(date)) return Date.UTC(year, date[0] - 1, date[1]);
-    if (date.lunar) return lunarTime(date, year);
+    if (date.calendar) return calendarTime(date, year);
+    if (date.rooster) {
+        const start = Date.UTC(year, date.month - 1, 1);
+        const cycle = 12 * DAY_MS;
+        return start + ((Date.UTC(2026, 10, 7) - start) % cycle + cycle) % cycle; // 7.11.2026 — дзень Пеўня
+    }
+    if (date.years) return date.years[year] ? holidayTime(date.years[year], year) : null;
+    if (date.nth === -1) {
+        const last = new Date(Date.UTC(year, date.month, 0));
+        return last.getTime() - (last.getUTCDay() - date.weekday + 7) % 7 * DAY_MS;
+    }
     const firstWeekday = new Date(Date.UTC(year, date.month - 1, 1)).getUTCDay();
     const day = 1 + (date.weekday - firstWeekday + 7) % 7 + (date.nth - 1) * 7;
     return Date.UTC(year, date.month - 1, day);
@@ -170,13 +237,13 @@ function holidayWhen({ time, daysLeft }) {
 // Запаўняе картку свята: дата, назва, выпадковая птушка, спасылка на eBird і фота.
 async function fillHoliday(box, holiday, when) {
     const latin = pickRandom(holiday.species);
-    const bird = birds.find(item => item.la === latin);
+    const bird = [...birds, ...EXTRA_BIRDS].find(item => item.la === latin);
     const text = element("div", "holiday-text");
     const credit = element("p", "holiday-credit");
     text.append(
         element("p", "holiday-when", `${when} · ${holiday.country}`),
         element("h2", "", holiday.name),
-        externalLink(ebirdUrl(bird), `${bird.be} на eBird ↗`),
+        externalLink(ebirdUrl(bird), `${bird.be || bird.en} на eBird ↗`),
         credit
     );
     if (holiday.note) text.querySelector("h2").after(element("p", "holiday-note", holiday.note));
@@ -188,7 +255,7 @@ async function fillHoliday(box, holiday, when) {
         if (photos.length === 0) return;
         const photo = pickRandom(photos);
         const image = element("img");
-        image.alt = bird.be;
+        image.alt = bird.be || bird.en;
         image.addEventListener("load", () => {
             box.prepend(image);
             showCredit(credit, photo);
