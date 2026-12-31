@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="be">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Птушыны слоўнік</title>
-
+    <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -14,22 +14,41 @@
     <h1>Птушыны слоўнік</h1>
     <a class="donate-button"
        href="https://www.paypal.com/donate/?hosted_button_id=2HCCJZRW76PVY"
-       target="_blank">
+       target="_blank" rel="noopener">
         Падтрымаць праект
     </a>
 </header>
 
-<h2>Усе птушкі Еўропы:</h2>
+<main>
+    <h2>Усе птушкі Еўропы</h2>
 
-<input type="text" id="search-input" placeholder="Пошук па назве...">
-<button onclick="searchBirds()" aria-label="Пошук птушак">🔍 Пошук</button>
+    <form id="search-form" role="search">
+        <input type="search" id="search-input" placeholder="Пошук па назве..."
+               aria-label="Пошук па назве" autocomplete="off">
+        <button type="submit">🔍 Пошук</button>
+    </form>
 
-<div id="all-birds"></div>
+    <p id="result-count" aria-live="polite"></p>
+    <ul id="all-birds"></ul>
+</main>
 
-<script src="data.js"></script>
-<script src="ebird.js"></script>
-<script src="ebird_pt_pt.js"></script>
-<script src="ebird_pl.js"></script>
+<footer>
+    Фота і галасы: <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a>,
+    аўтар і ліцэнзія пазначаны каля кожнага файла.
+</footer>
+
+<div id="cookie-banner">
+    <div id="cookie-banner-content">
+        <span>
+            Мы выкарыстоўваем файлы cookie для збору ананімнай статыстыкі (Google Analytics).
+        </span>
+        <button type="button" class="accept-btn" onclick="acceptCookies()">Прыняць</button>
+        <button type="button" class="decline-btn" onclick="declineCookies()">Адмовіцца</button>
+    </div>
+</div>
+
+<script src="birds.js"></script>
+<script src="media.js"></script>
 <script src="script.js"></script>
 
 </body>
