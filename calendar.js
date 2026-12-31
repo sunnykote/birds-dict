@@ -7,6 +7,7 @@ const calendarView = document.getElementById("calendar");
 const dayDialog = document.getElementById("day-dialog");
 let calendarYear = new Date(upcomingHoliday.time).getUTCFullYear();
 let listScroll = 0;
+const MAIN_COUNTRIES = ["Беларусь", "Украіна", "Расія", "Польшча", "Увесь свет"]; // астатнія — пад кнопкай «Іншыя краіны»
 const chosenCountries = new Set(); // пусты набор азначае ўсе краіны
 
 function openDay(time, holidays) {
@@ -66,7 +67,14 @@ function createFilter() {
     const buttons = new Map([...counts].map(([country, count]) =>
         [country, element("button", "", `${country} (${count})`)]));
 
+    const others = [...buttons.keys()].filter(country => !MAIN_COUNTRIES.includes(country));
+    const more = element("button", "more-countries", `Іншыя краіны (${others.length})`);
+    let expanded = false;
+
     function update() {
+        more.setAttribute("aria-expanded", expanded);
+        // Выбраная краіна застаецца бачнай і ў згорнутым спісе
+        others.forEach(country => { buttons.get(country).hidden = !expanded && !chosenCountries.has(country); });
         all.setAttribute("aria-pressed", chosenCountries.size === 0);
         buttons.forEach((button, country) => button.setAttribute("aria-pressed", chosenCountries.has(country)));
         renderCalendar();
@@ -80,8 +88,13 @@ function createFilter() {
         if (!chosenCountries.delete(country)) chosenCountries.add(country);
         update();
     }));
-    [all, ...buttons.values()].forEach(button => { button.type = "button"; });
-    document.getElementById("country-filter").append(all, ...buttons.values());
+    more.addEventListener("click", () => {
+        expanded = !expanded;
+        update();
+    });
+    const ordered = [all, ...MAIN_COUNTRIES.map(country => buttons.get(country)), more, ...others.map(country => buttons.get(country))];
+    ordered.forEach(button => { button.type = "button"; });
+    document.getElementById("country-filter").append(...ordered);
     update();
 }
 
