@@ -339,7 +339,8 @@ footer,
     position: relative;
     align-items: flex-end;
     padding-bottom: 3px;
-    background: var(--day-color) url("bird.svg") center 4px / 22px no-repeat;
+    --day-bird: url("bird.svg") center 4px / 22px no-repeat;
+    background: var(--day-bird), var(--day-color);
     color: #1d3f58;
     font-weight: bold;
     cursor: pointer;
@@ -358,8 +359,8 @@ footer,
     line-height: 15px;
 }
 
-.bird-day.mixed {
-    background: url("bird.svg") center 4px / 22px no-repeat, var(--day-color);
+.bird-day.magpie-day {
+    --day-bird: url("magpie.svg") 4px 3px / 32px no-repeat;
 }
 
 .bird-day:hover {
