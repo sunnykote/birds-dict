@@ -21,12 +21,15 @@
         <a class="donate-button"
            href="https://www.paypal.com/donate/?hosted_button_id=2HCCJZRW76PVY"
            target="_blank" rel="noopener">Падтрымаць праект</a>
-        <form id="search-form" role="search">
-            <input type="search" id="search-input" placeholder="Назва птушкі"
-                   aria-label="Пошук па назве" autocomplete="off">
-            <button type="submit">Знайсці</button>
-        </form>
-        <section id="holiday" aria-label="Бліжэйшае птушынае свята" hidden></section>
+        <div class="header-actions">
+            <form id="search-form" role="search">
+                <input type="search" id="search-input" placeholder="Назва птушкі"
+                       aria-label="Пошук па назве" autocomplete="off">
+                <button type="submit">Знайсці</button>
+            </form>
+            <a class="calendar-link" href="#calendar">Адкрыць каляндар птушыных свят</a>
+        </div>
+        <section id="holiday" class="holiday-card" aria-label="Бліжэйшае птушынае свята" hidden></section>
     </div>
 </header>
 
@@ -34,6 +37,27 @@
     <p id="result-count" aria-live="polite"></p>
     <ul id="all-birds"></ul>
 </main>
+
+<section id="calendar" aria-labelledby="calendar-title" hidden>
+    <a class="calendar-back" href="#">← Да слоўніка</a>
+    <div class="calendar-head">
+        <h2 id="calendar-title">Каляндар птушыных свят</h2>
+        <div class="year-switch">
+            <button type="button" id="previous-year" aria-label="Папярэдні год">←</button>
+            <span id="calendar-year" aria-live="polite"></span>
+            <button type="button" id="next-year" aria-label="Наступны год">→</button>
+        </div>
+    </div>
+    <p class="calendar-hint">Націсніце на жоўты дзень, каб даведацца пра свята.</p>
+    <div id="months"></div>
+</section>
+
+<dialog id="day-dialog" aria-label="Птушынае свята">
+    <div class="day-dialog-inner">
+        <button type="button" id="close-day">Закрыць</button>
+        <div id="day-holidays"></div>
+    </div>
+</dialog>
 
 <footer>
     Фота і галасы: <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a>,
@@ -54,6 +78,7 @@
 <script src="media.js"></script>
 <script src="script.js"></script>
 <script src="holidays.js"></script>
+<script src="calendar.js"></script>
 
 </body>
 </html>
