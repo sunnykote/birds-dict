@@ -340,7 +340,7 @@ const birds = [
 {"la":"Bubo bubo","be":"Пугач","en":"Eurasian Eagle-Owl","pt":"Bufo-real","pl":"puchacz","ru":"Филин","ebird":"eueowl1","inat":"20059"},
 {"la":"Bubo scandiacus","be":"Белая сава","en":"Snowy Owl","pt":"Coruja-das-neves","pl":"sowa śnieżna","ru":"Белая сова","ebird":"snoowl1","inat":"144594"},
 {"la":"Strix aluco","be":"Шэрая кугакаўка","en":"Tawny Owl","pt":"Coruja-do-mato","pl":"puszczyk","ru":"Серая неясыть","ebird":"tawowl1","inat":"19898"},
-{"la":"Strix butleri","be":"Афрыканская кугакаўка","en":"Omani Owl","pt":"Omani owl","pl":"puszczyk arabski","ru":"Африканская неясыть","ebird":"omaowl1","inat":"507358"},
+{"la":"Strix butleri","be":"Афрыканская кугакаўка","en":"Omani Owl","pt":"Omani owl","pl":"puszczyk arabski","ru":"Африканская неясыть","ebird":"omaowl1","inat":"507359"},
 {"la":"Strix uralensis","be":"Даўгахвостая кугакаўка","en":"Ural Owl","pt":"Coruja-dos-urales","pl":"puszczyk uralski","ru":"Длиннохвостая неясыть","ebird":"uraowl1","inat":"19910"},
 {"la":"Strix nebulosa","be":"Барадатая кугакаўка","en":"Great Gray Owl","pt":"Coruja-cinzenta","pl":"puszczyk mszarny","ru":"Бородатая неясыть","ebird":"grgowl","inat":"19890"},
 {"la":"Surnia ulula","be":"Сава-бярозаўка","en":"Northern Hawk Owl","pt":"Mocho-rabilongo","pl":"sowa jarzębata","ru":"Ястребиная сова","ebird":"nohowl","inat":"20372"},
