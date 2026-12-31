@@ -1,0 +1,88 @@
+// Каляндар птушыных свят на ўвесь год. Адкрываецца па адрасе #calendar.
+const MONTH_TITLES = ["Студзень", "Люты", "Сакавік", "Красавік", "Май", "Чэрвень",
+    "Ліпень", "Жнівень", "Верасень", "Кастрычнік", "Лістапад", "Снежань"];
+const WEEKDAYS = ["Пн", "Аў", "Ср", "Чц", "Пт", "Сб", "Нд"];
+
+const calendarView = document.getElementById("calendar");
+const dayDialog = document.getElementById("day-dialog");
+let calendarYear = new Date(upcomingHoliday.time).getUTCFullYear();
+let listScroll = 0;
+
+function openDay(time, holidays) {
+    const cards = holidays.map(holiday => {
+        const card = element("article", "holiday-card");
+        fillHoliday(card, holiday, holidayDay(time));
+        return card;
+    });
+    document.getElementById("day-holidays").replaceChildren(...cards);
+    dayDialog.showModal();
+}
+
+function createMonth(year, month, holidaysByTime, today) {
+    const section = element("section", "month");
+    const grid = element("div", "month-days");
+    WEEKDAYS.forEach(name => grid.append(element("span", "weekday", name)));
+
+    const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    for (let day = 1; day <= daysInMonth; day += 1) {
+        const time = Date.UTC(year, month, day);
+        const holidays = holidaysByTime.get(time);
+        const cell = element(holidays ? "button" : "span", "day", String(day));
+        if (day === 1) cell.style.gridColumnStart = (new Date(time).getUTCDay() + 6) % 7 + 1;
+        if (time === today) {
+            cell.classList.add("today");
+            cell.setAttribute("aria-current", "date");
+        }
+        if (holidays) {
+            const names = holidays.map(holiday => holiday.name).join("; ");
+            cell.type = "button";
+            cell.classList.add("bird-day");
+            cell.title = names;
+            cell.setAttribute("aria-label", `${holidayDay(time)}: ${names}`);
+            cell.addEventListener("click", () => openDay(time, holidays));
+        }
+        grid.append(cell);
+    }
+    section.append(element("h3", "", MONTH_TITLES[month]), grid);
+    return section;
+}
+
+function renderCalendar() {
+    const holidaysByTime = new Map();
+    holidaysInYear(calendarYear).forEach(holiday => {
+        holidaysByTime.set(holiday.time, [...(holidaysByTime.get(holiday.time) || []), holiday]);
+    });
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    document.getElementById("calendar-year").textContent = calendarYear;
+    document.getElementById("months").replaceChildren(
+        ...MONTH_TITLES.map((title, month) => createMonth(calendarYear, month, holidaysByTime, today)));
+}
+
+function changeYear(step) {
+    calendarYear += step;
+    renderCalendar();
+}
+
+function showCurrentView() {
+    const open = location.hash === "#calendar";
+    if (open === !calendarView.hidden) return;
+    if (open) {
+        listScroll = window.scrollY;
+        renderCalendar();
+    } else if (dayDialog.open) {
+        dayDialog.close();
+    }
+    calendarView.hidden = !open;
+    document.body.classList.toggle("calendar-open", open);
+    window.scrollTo(0, open ? 0 : listScroll);
+}
+
+document.getElementById("previous-year").addEventListener("click", () => changeYear(-1));
+document.getElementById("next-year").addEventListener("click", () => changeYear(1));
+document.getElementById("close-day").addEventListener("click", () => dayDialog.close());
+dayDialog.addEventListener("click", event => {
+    if (event.target === dayDialog) dayDialog.close(); // клік па фоне вакол акна
+});
+window.addEventListener("hashchange", showCurrentView);
+showCurrentView();

@@ -61,18 +61,26 @@ function holidayTime(date, year) {
     return Date.UTC(year, date.month - 1, day);
 }
 
+function holidaysInYear(year) {
+    return HOLIDAYS.map(holiday => ({ ...holiday, time: holidayTime(holiday.date, year) }));
+}
+
 function nextHoliday(now) {
     const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     return [now.getFullYear(), now.getFullYear() + 1]
-        .flatMap(year => HOLIDAYS.map(holiday => ({ ...holiday, time: holidayTime(holiday.date, year) })))
+        .flatMap(holidaysInYear)
         .filter(holiday => holiday.time >= today)
         .sort((a, b) => a.time - b.time)
         .map(holiday => ({ ...holiday, daysLeft: Math.round((holiday.time - today) / 86400000) }))[0];
 }
 
-function holidayWhen({ time, daysLeft }) {
+function holidayDay(time) {
     const date = new Date(time);
-    const text = `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+    return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+}
+
+function holidayWhen({ time, daysLeft }) {
+    const text = holidayDay(time);
     if (daysLeft === 0) return `Сёння, ${text}`;
     if (daysLeft === 1) return `Заўтра, ${text}`;
     const tens = daysLeft % 100;
@@ -85,15 +93,14 @@ function holidayWhen({ time, daysLeft }) {
     return `${text}, праз ${daysLeft} ${word}`;
 }
 
-async function showHoliday(now) {
-    const holiday = nextHoliday(now);
+// Запаўняе картку свята: дата, назва, выпадковая птушка, спасылка на eBird і фота.
+async function fillHoliday(box, holiday, when) {
     const latin = pickRandom(holiday.species);
     const bird = birds.find(item => item.la === latin);
-    const box = document.getElementById("holiday");
     const text = element("div", "holiday-text");
     const credit = element("p", "holiday-credit");
     text.append(
-        element("p", "holiday-when", `${holidayWhen(holiday)} · ${holiday.country}`),
+        element("p", "holiday-when", `${when} · ${holiday.country}`),
         element("h2", "", holiday.name),
         externalLink(ebirdUrl(bird), `${bird.be} на eBird ↗`),
         credit
@@ -114,8 +121,9 @@ async function showHoliday(now) {
         });
         image.src = photo.url;
     } catch (error) {
-        // Без фота блок застаецца карысным: дата, назва і спасылка ўжо паказаны.
+        // Без фота картка застаецца карыснай: дата, назва і спасылка ўжо паказаны.
     }
 }
 
-showHoliday(new Date());
+const upcomingHoliday = nextHoliday(new Date());
+fillHoliday(document.getElementById("holiday"), upcomingHoliday, holidayWhen(upcomingHoliday));

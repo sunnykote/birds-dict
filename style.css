@@ -94,7 +94,7 @@ footer,
     background: #ffdc70;
 }
 
-#holiday {
+.holiday-card {
     display: flex;
     gap: 14px;
     min-height: 128px;
@@ -103,8 +103,9 @@ footer,
     background: #2b5270;
 }
 
-#holiday img {
+.holiday-card img {
     width: 150px;
+    contain: size; /* вышыню задае тэкст, а не прапорцыі фота */
     flex-shrink: 0;
     object-fit: cover;
 }
@@ -116,7 +117,7 @@ footer,
     font-size: 14px;
 }
 
-#holiday img + .holiday-text {
+.holiday-card img + .holiday-text {
     padding-left: 0;
 }
 
@@ -154,9 +155,202 @@ footer,
     color: #c9dae6;
 }
 
+.calendar-link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 16px;
+    border: 1px solid #8fb0c6;
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+}
+
+.calendar-link:hover {
+    background: #2b5270;
+}
+
+.calendar-open main,
+.calendar-open .header-actions,
+.calendar-open #holiday {
+    display: none;
+}
+
+#calendar {
+    padding: 24px 20px 0;
+}
+
+.calendar-back {
+    color: #2b5779;
+}
+
+.calendar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 16px;
+}
+
+.calendar-head h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: normal;
+}
+
+.year-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.year-switch button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #4c81af;
+    border-radius: 5px;
+    background: white;
+    color: #2b5779;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.year-switch button:hover {
+    background: #e8f0f7;
+}
+
+.calendar-hint {
+    margin: 8px 0 24px;
+    color: #4b5563;
+}
+
+#months {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 40px;
+}
+
+.month h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.month-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.weekday {
+    padding-bottom: 4px;
+    color: #4b5563;
+    font-size: 12px;
+    text-align: center;
+}
+
+.day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: #1f2937;
+    font: inherit;
+    font-size: 15px;
+}
+
+.day.today {
+    box-shadow: inset 0 0 0 2px #2b5779;
+}
+
+.bird-day {
+    align-items: flex-end;
+    padding-bottom: 3px;
+    background: #f2c94c url("bird.svg") center 4px / 22px no-repeat;
+    color: #1d3f58;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.bird-day:hover {
+    background-color: #ffdc70;
+}
+
+.bird-day:focus-visible {
+    outline: 3px solid #1d3f58;
+    outline-offset: 2px;
+}
+
+#day-dialog {
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: #1d3f58;
+    color: white;
+}
+
+#day-dialog::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+
+.day-dialog-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+#close-day {
+    align-self: flex-end;
+    padding: 8px 14px;
+    border: 1px solid #8fb0c6;
+    border-radius: 5px;
+    background: none;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#day-holidays {
+    display: grid;
+    gap: 16px;
+}
+
+#day-dialog .holiday-card {
+    flex-direction: column;
+    gap: 0;
+}
+
+#day-dialog .holiday-card img {
+    width: 100%;
+    height: min(320px, 45vh);
+}
+
+#day-dialog .holiday-text {
+    padding: 14px 16px;
+}
+
+#day-dialog .holiday-text h2 {
+    font-size: 22px;
+}
+
 .site-header :focus-visible {
     outline: 3px solid white;
     outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+    #months {
+        grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    }
 }
 
 @media (max-width: 800px) {
