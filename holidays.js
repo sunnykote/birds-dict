@@ -1,5 +1,6 @@
 // Дні птушак. Дата: [месяц, дзень], { month, weekday, nth } (0 = нядзеля, 6 = субота)
-// або { lunar, month, day, shift } паводле месяцавага календара: "chinese" ці "dangi" (карэйскі).
+// або { calendar, month, day, shift } паводле іншага календара: "chinese", "dangi" (карэйскі), "persian",
+// або { years: { год: [месяц, дзень] } }, калі дату на кожны год трэба ўпісваць уручную.
 // Калі відаў некалькі, птушка выбіраецца выпадкова. folk — народнае свята, без яго — сучасны дзень птушак.
 const ANY_BIRD = ["Upupa epops", "Alcedo atthis", "Merops apiaster", "Pyrrhula pyrrhula", "Carduelis carduelis", "Erithacus rubecula"];
 const SONGBIRDS = ["Luscinia luscinia", "Turdus philomelos", "Sylvia atricapilla", "Fringilla coelebs"];
@@ -95,9 +96,21 @@ const HOLIDAYS = [
     { country: "ЗША", date: [9, 29], name: "Дзень гусі", species: ["Anser anser"] },
     { country: "ЗША", date: [12, 14], name: "Калядны ўлік птушак", note: "З 14 снежня па 5 студзеня", species: WINTER_BIRDS },
     { country: "Увесь свет", date: [5, 31], name: "Сусветны дзень папугая", species: ["Psittacula krameri"] },
-    { country: "Кітай", date: { lunar: "chinese", month: 7, day: 7 }, name: "Цысі, свята сарок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
-    { country: "Карэя", date: { lunar: "dangi", month: 7, day: 7 }, name: "Чхільсок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
-    { country: "Карэя", date: { lunar: "dangi", month: 1, day: 1, shift: -1 }, name: "Сарочы Новы год", note: "Пярэдадзень карэйскага Новага года", folk: true, species: ["Pica pica"] }
+    { country: "Кітай", date: { calendar: "chinese", month: 7, day: 7 }, name: "Цысі, свята сарок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 7, day: 7 }, name: "Чхільсок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 1, day: 1, shift: -1 }, name: "Сарочы Новы год", note: "Пярэдадзень карэйскага Новага года", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 3, day: 3 }, name: "Самджыннал", note: "Ластаўкі вяртаюцца з поўдня", folk: true, species: ["Hirundo rustica"] },
+    { country: "Карэя", date: { calendar: "dangi", month: 9, day: 9 }, name: "Чунъянджоль", note: "Ластаўкі адлятаюць на поўдзень", folk: true, species: ["Hirundo rustica"] },
+    { country: "Кітай", date: { calendar: "chinese", month: 2, day: 1 }, name: "Ганьняацзе, птушынае свята народа яа", note: "Птушак частуюць рысавымі аладкамі, каб не дзяўблі пасевы", folk: true, species: ANY_BIRD },
+    { country: "Кітай", date: [3, 20], name: "Дзень птушак у Гуандуне", note: "Тыдзень аховы птушак, з 20 па 26 сакавіка", species: ANY_BIRD },
+    { country: "Японія", date: [1, 7], name: "Абмен гілямі ў Дадзайфу", note: "Драўлянага гіля мяняюць, каб няшчасце стала няпраўдай", folk: true, species: ["Pyrrhula pyrrhula"] },
+    { country: "Японія", date: [1, 24], name: "Абмен гілямі ў Токіа", note: "Святыня Камэйда, 24 і 25 студзеня", folk: true, species: ["Pyrrhula pyrrhula"] },
+    { country: "Японія", date: [8, 10], name: "Дзень суіснавання птушак і людзей", note: "8 і 10 па-японску гучаць як «хато» — голуб", species: ["Columba livia"] },
+    { country: "Індыя", date: [1, 14], name: "Гхугхуція", note: "Дзеці клічуць варон і частуюць іх печывам", folk: true, species: ["Corvus corax"] },
+    // Непальскі каляндар браўзеры не ведаюць: новыя гады дапісваць уручную. 2027 — папярэдняя дата.
+    { country: "Непал", date: { years: { 2026: [11, 7], 2027: [10, 27] } }, name: "Кааг Тыхар, дзень варон", note: "Варон частуюць як вестуноў бога Ямы", folk: true, species: ["Corvus corax"] },
+    { country: "Манголія", date: { month: 10, weekday: 6, nth: 1 }, name: "Фестываль арлоў-маркутаў", note: "Паляўнічыя з маркутамі ў Баян-Улгіі", species: ["Aquila chrysaetos"] },
+    { country: "Іран", date: { calendar: "persian", month: 9, day: 3 }, name: "Нацыянальны дзень назірання за птушкамі", species: ANY_BIRD }
 ];
 
 const MONTHS = ["студзеня", "лютага", "сакавіка", "красавіка", "мая", "чэрвеня",
@@ -105,29 +118,30 @@ const MONTHS = ["студзеня", "лютага", "сакавіка", "кра�
 
 // Дні лічацца ў UTC, каб пераход на летні час не збіваў рознасць.
 const DAY_MS = 86400000;
-const lunarCache = new Map();
+const calendarCache = new Map();
 
-// Шукае дзень месяцавага календара з дапамогай браўзера; null, калі ён такога календара не ведае.
-function lunarTime({ lunar, month, day, shift = 0 }, year) {
-    const key = [lunar, month, day, shift, year].join();
-    if (!lunarCache.has(key)) {
-        const format = new Intl.DateTimeFormat(`en-u-ca-${lunar}`, { month: "numeric", day: "numeric", timeZone: "UTC" });
+// Шукае дзень іншага календара з дапамогай браўзера; null, калі ён такога календара не ведае.
+function calendarTime({ calendar, month, day, shift = 0 }, year) {
+    const key = [calendar, month, day, shift, year].join();
+    if (!calendarCache.has(key)) {
+        const format = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, { month: "numeric", day: "numeric", timeZone: "UTC" });
         let found = null;
-        if (format.resolvedOptions().calendar === lunar) {
+        if (format.resolvedOptions().calendar === calendar) {
             for (let time = Date.UTC(year, 0, 1); time < Date.UTC(year + 1, 0, 1) && found === null; time += DAY_MS) {
                 const parts = Object.fromEntries(format.formatToParts(time).map(part => [part.type, part.value]));
                 // Устаўны месяц мае выгляд "7bis" і таму не супадае.
                 if (parts.month === String(month) && parts.day === String(day)) found = time + shift * DAY_MS;
             }
         }
-        lunarCache.set(key, found);
+        calendarCache.set(key, found);
     }
-    return lunarCache.get(key);
+    return calendarCache.get(key);
 }
 
 function holidayTime(date, year) {
     if (Array.isArray(date)) return Date.UTC(year, date[0] - 1, date[1]);
-    if (date.lunar) return lunarTime(date, year);
+    if (date.calendar) return calendarTime(date, year);
+    if (date.years) return date.years[year] ? holidayTime(date.years[year], year) : null;
     const firstWeekday = new Date(Date.UTC(year, date.month - 1, 1)).getUTCDay();
     const day = 1 + (date.weekday - firstWeekday + 7) % 7 + (date.nth - 1) * 7;
     return Date.UTC(year, date.month - 1, day);
