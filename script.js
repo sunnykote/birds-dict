@@ -26,6 +26,10 @@ function externalLink(href, text) {
     return link;
 }
 
+function ebirdUrl(bird) {
+    return `https://media.ebird.org/catalog?birdOnly=true&taxonCode=${bird.ebird}`;
+}
+
 function showCredit(node, item) {
     node.replaceChildren(externalLink(item.page, item.attribution));
 }
@@ -56,8 +60,7 @@ function createCard(bird) {
     listen.type = "button";
     actions.append(nextPhoto, listen);
     if (bird.ebird) {
-        actions.append(externalLink(
-            `https://media.ebird.org/catalog?birdOnly=true&taxonCode=${bird.ebird}`, "eBird ↗"));
+        actions.append(externalLink(ebirdUrl(bird), "eBird ↗"));
     }
 
     const soundBox = element("div", "bird-sound");
