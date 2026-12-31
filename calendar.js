@@ -43,6 +43,7 @@ function createMonth(year, month, holidaysByTime, today) {
             const names = holidays.map(holiday => holiday.name).join("; ");
             cell.type = "button";
             cell.classList.add("bird-day", dayKind(holidays));
+            if (holidays.some(holiday => holiday.species.includes("Pica pica"))) cell.classList.add("magpie-day");
             cell.title = names;
             if (holidays.length > 1) cell.dataset.count = holidays.length;
             cell.setAttribute("aria-label", `${holidayDay(time)}: ${names}`);

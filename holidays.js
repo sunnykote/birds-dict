@@ -1,4 +1,5 @@
-// Дні птушак. Дата: [месяц, дзень] або { month, weekday, nth } (0 = нядзеля, 6 = субота).
+// Дні птушак. Дата: [месяц, дзень], { month, weekday, nth } (0 = нядзеля, 6 = субота)
+// або { lunar, month, day, shift } паводле месяцавага календара: "chinese" ці "dangi" (карэйскі).
 // Калі відаў некалькі, птушка выбіраецца выпадкова. folk — народнае свята, без яго — сучасны дзень птушак.
 const ANY_BIRD = ["Upupa epops", "Alcedo atthis", "Merops apiaster", "Pyrrhula pyrrhula", "Carduelis carduelis", "Erithacus rubecula"];
 const SONGBIRDS = ["Luscinia luscinia", "Turdus philomelos", "Sylvia atricapilla", "Fringilla coelebs"];
@@ -26,6 +27,8 @@ const HOLIDAYS = [
     { country: "Беларусь", date: [8, 19], name: "Яблычны Спас", note: "Дзень адлёту буслоў", folk: true, species: ["Ciconia ciconia"] },
     { country: "Беларусь", date: [8, 24], name: "Баўтрамей", note: "Святы Баўтрамей высылае буслоў па дзяцей", folk: true, species: ["Ciconia ciconia"] },
     { country: "Беларусь", date: [9, 13], name: "Кіпрыян", note: "Журавель збіраецца ў вырай", folk: true, species: ["Grus grus"] },
+    // Міёры: трэцяя субота верасня (так было ў 2024–2026), дакладную дату штогод абвяшчаюць арганізатары
+    { country: "Беларусь", date: { month: 9, weekday: 6, nth: 3 }, name: "Журавы і журавіны", note: "Экалагічнае свята ў Міёрах", species: ["Grus grus"] },
     { country: "Беларусь", date: [10, 25], name: "Марцін", note: "Марцін святы — любіцель гагаты", folk: true, species: ["Anser anser"] },
 
     // Украінскі народны каляндар: engage.org.ua, ukrinform.ua
@@ -91,22 +94,49 @@ const HOLIDAYS = [
     { country: "ЗША", date: [6, 13], name: "Нацыянальны дзень голуба", species: ["Columba livia"] },
     { country: "ЗША", date: [9, 29], name: "Дзень гусі", species: ["Anser anser"] },
     { country: "ЗША", date: [12, 14], name: "Калядны ўлік птушак", note: "З 14 снежня па 5 студзеня", species: WINTER_BIRDS },
-    { country: "Увесь свет", date: [5, 31], name: "Сусветны дзень папугая", species: ["Psittacula krameri"] }
+    { country: "Увесь свет", date: [5, 31], name: "Сусветны дзень папугая", species: ["Psittacula krameri"] },
+    { country: "Кітай", date: { lunar: "chinese", month: 7, day: 7 }, name: "Цысі, свята сарок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { lunar: "dangi", month: 7, day: 7 }, name: "Чхільсок", note: "Сарокі будуюць мост праз Млечны Шлях для закаханых", folk: true, species: ["Pica pica"] },
+    { country: "Карэя", date: { lunar: "dangi", month: 1, day: 1, shift: -1 }, name: "Сарочы Новы год", note: "Пярэдадзень карэйскага Новага года", folk: true, species: ["Pica pica"] }
 ];
 
 const MONTHS = ["студзеня", "лютага", "сакавіка", "красавіка", "мая", "чэрвеня",
     "ліпеня", "жніўня", "верасня", "кастрычніка", "лістапада", "снежня"];
 
 // Дні лічацца ў UTC, каб пераход на летні час не збіваў рознасць.
+const DAY_MS = 86400000;
+const lunarCache = new Map();
+
+// Шукае дзень месяцавага календара з дапамогай браўзера; null, калі ён такога календара не ведае.
+function lunarTime({ lunar, month, day, shift = 0 }, year) {
+    const key = [lunar, month, day, shift, year].join();
+    if (!lunarCache.has(key)) {
+        const format = new Intl.DateTimeFormat(`en-u-ca-${lunar}`, { month: "numeric", day: "numeric", timeZone: "UTC" });
+        let found = null;
+        if (format.resolvedOptions().calendar === lunar) {
+            for (let time = Date.UTC(year, 0, 1); time < Date.UTC(year + 1, 0, 1) && found === null; time += DAY_MS) {
+                const parts = Object.fromEntries(format.formatToParts(time).map(part => [part.type, part.value]));
+                // Устаўны месяц мае выгляд "7bis" і таму не супадае.
+                if (parts.month === String(month) && parts.day === String(day)) found = time + shift * DAY_MS;
+            }
+        }
+        lunarCache.set(key, found);
+    }
+    return lunarCache.get(key);
+}
+
 function holidayTime(date, year) {
     if (Array.isArray(date)) return Date.UTC(year, date[0] - 1, date[1]);
+    if (date.lunar) return lunarTime(date, year);
     const firstWeekday = new Date(Date.UTC(year, date.month - 1, 1)).getUTCDay();
     const day = 1 + (date.weekday - firstWeekday + 7) % 7 + (date.nth - 1) * 7;
     return Date.UTC(year, date.month - 1, day);
 }
 
 function holidaysInYear(year) {
-    return HOLIDAYS.map(holiday => ({ ...holiday, time: holidayTime(holiday.date, year) }));
+    return HOLIDAYS
+        .map(holiday => ({ ...holiday, time: holidayTime(holiday.date, year) }))
+        .filter(holiday => holiday.time !== null);
 }
 
 function nextHoliday(now) {
@@ -115,7 +145,7 @@ function nextHoliday(now) {
         .flatMap(holidaysInYear)
         .filter(holiday => holiday.time >= today)
         .sort((a, b) => a.time - b.time)
-        .map(holiday => ({ ...holiday, daysLeft: Math.round((holiday.time - today) / 86400000) }))[0];
+        .map(holiday => ({ ...holiday, daysLeft: Math.round((holiday.time - today) / DAY_MS) }))[0];
 }
 
 function holidayDay(time) {
