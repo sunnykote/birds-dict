@@ -11,6 +11,15 @@ const searchInput = document.getElementById("search-input");
 const birdList = document.getElementById("all-birds");
 let playingAudio = null;
 
+// Падзеі для Google Analytics. Без згоды на cookie gtag не існуе, і нічога не адпраўляецца.
+function track(name, params) {
+    if (typeof window.gtag === "function") window.gtag("event", name, params);
+}
+
+function birdName(bird) {
+    return bird.be || bird.en;
+}
+
 function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -28,6 +37,12 @@ function externalLink(href, text) {
 
 function ebirdUrl(bird) {
     return `https://media.ebird.org/catalog?birdOnly=true&taxonCode=${bird.ebird}`;
+}
+
+function ebirdLink(bird, text) {
+    const link = externalLink(ebirdUrl(bird), text);
+    link.addEventListener("click", () => track("ebird_click", { bird_name: birdName(bird) }));
+    return link;
 }
 
 function showCredit(node, item) {
@@ -60,7 +75,7 @@ function createCard(bird) {
     listen.type = "button";
     actions.append(nextPhoto, listen);
     if (bird.ebird) {
-        actions.append(externalLink(ebirdUrl(bird), "eBird ↗"));
+        actions.append(ebirdLink(bird, "eBird ↗"));
     }
 
     const soundBox = element("div", "bird-sound");
@@ -114,10 +129,14 @@ function createCard(bird) {
         }
     };
 
-    nextPhoto.addEventListener("click", showPhoto);
+    nextPhoto.addEventListener("click", () => {
+        track("bird_photo_next", { bird_name: birdName(bird) });
+        showPhoto();
+    });
 
     let currentSound = null;
     listen.addEventListener("click", async () => {
+        track("bird_listen", { bird_name: birdName(bird) });
         listen.disabled = true;
         listen.textContent = "Загрузка…";
         try {
@@ -181,17 +200,34 @@ function searchBirds() {
     });
     document.getElementById("result-count").textContent =
         found > 0 ? `Знойдзена: ${found}` : "Нічога не знойдзена";
+    return found;
 }
 
-searchInput.addEventListener("input", searchBirds);
+const SEARCH_PAUSE_MS = 1500; // лічым пошук завершаным, калі столькі не друкуюць
+let searchTimer = null;
+let lastTrackedQuery = "";
+
+function trackSearch() {
+    clearTimeout(searchTimer);
+    const query = searchInput.value.trim().toLowerCase().slice(0, 100);
+    // Адна літара — яшчэ не запыт, а адрасы пошты ў статыстыку трапляць не павінны
+    if (query.length < 2 || query.includes("@") || query === lastTrackedQuery) return;
+    lastTrackedQuery = query;
+    track("search", { search_term: query });
+    if (searchBirds() === 0) track("search_no_results", { search_term: query });
+}
+
+searchInput.addEventListener("input", () => {
+    searchBirds();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(trackSearch, SEARCH_PAUSE_MS);
+});
 document.getElementById("search-form").addEventListener("submit", event => {
     event.preventDefault();
     searchBirds();
-    const query = searchInput.value.trim().toLowerCase();
-    if (query && typeof gtag === "function") {
-        gtag("event", "search", { event_label: query });
-    }
+    trackSearch();
 });
+document.querySelector(".donate-button").addEventListener("click", () => track("donate_click"));
 searchBirds();
 
 function loadGoogleAnalytics() {
@@ -206,6 +242,8 @@ function loadGoogleAnalytics() {
 
     gtag('js', new Date());
     gtag('config', 'G-9BHYMS09HX');
+    // Каляндар мог адкрыцца па прамой спасылцы яшчэ да загрузкі аналітыкі
+    if (location.hash === "#calendar") track("calendar_open");
 }
 
 function acceptCookies() {
