@@ -235,8 +235,61 @@ footer,
     background: #e8f0f7;
 }
 
+#country-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+#country-filter button {
+    padding: 8px 12px;
+    border: 1px solid #4c81af;
+    border-radius: 5px;
+    background: white;
+    color: #2b5779;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#country-filter button:hover {
+    background: #e8f0f7;
+}
+
+#country-filter button[aria-pressed="true"] {
+    background: #1d3f58;
+    border-color: #1d3f58;
+    color: white;
+}
+
+.folk {
+    --day-color: #f2c94c;
+}
+
+.modern {
+    --day-color: #a5d0ea;
+}
+
+.mixed {
+    --day-color: linear-gradient(135deg, #f2c94c 50%, #a5d0ea 50%);
+}
+
+.legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 16px;
+}
+
+.swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--day-color);
+}
+
 .calendar-hint {
-    margin: 8px 0 24px;
+    margin: 16px 0 24px;
     color: #4b5563;
 }
 
@@ -286,7 +339,7 @@ footer,
     position: relative;
     align-items: flex-end;
     padding-bottom: 3px;
-    background: #f2c94c url("bird.svg") center 4px / 22px no-repeat;
+    background: var(--day-color) url("bird.svg") center 4px / 22px no-repeat;
     color: #1d3f58;
     font-weight: bold;
     cursor: pointer;
@@ -305,8 +358,12 @@ footer,
     line-height: 15px;
 }
 
+.bird-day.mixed {
+    background: url("bird.svg") center 4px / 22px no-repeat, var(--day-color);
+}
+
 .bird-day:hover {
-    background-color: #ffdc70;
+    filter: brightness(1.08);
 }
 
 .bird-day:focus-visible {
@@ -381,6 +438,11 @@ footer,
 }
 
 @media (max-width: 800px) {
+    .legend {
+        display: flex;
+        margin: 6px 0 0;
+    }
+
     .header-inner {
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
