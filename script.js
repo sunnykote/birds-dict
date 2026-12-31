@@ -185,7 +185,7 @@ const photoObserver = new IntersectionObserver(entries => {
 // Карткі ствараюцца адзін раз, пошук толькі хавае лішнія.
 const entries = birds.map(bird => ({
     card: createCard(bird),
-    text: ["be", "la", "en", "pt", "pl", "ru"].map(key => bird[key] || "").join("\n").toLowerCase()
+    text: ["be", "la", "en", "us", "pt", "pl", "ru"].map(key => bird[key] || "").join("\n").toLowerCase()
 }));
 birdList.append(...entries.map(entry => entry.card));
 entries.forEach(entry => photoObserver.observe(entry.card));
