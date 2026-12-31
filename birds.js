@@ -229,7 +229,7 @@ const birds = [
 {"la":"Calidris melanotos","be":"Арктычны пясочнік","en":"Pectoral Sandpiper","pt":"Pilrito-de-colete","pl":"biegus arktyczny","ru":"Дутыш","ebird":"pecsan","inat":"3865"},
 {"la":"Calidris fuscicollis","be":"Банапартаў пясочнік","en":"White-rumped Sandpiper","pt":"Pilrito-de-sobre-branco","pl":"biegus białorzytny","ru":"Бонапартов песочник","ebird":"whrsan","inat":"3866"},
 {"la":"Calidris bairdii","be":"Бэрдаў пясочнік","en":"Baird's Sandpiper","pt":"Pilrito-de-bico-fino","pl":"biegus długoskrzydły","ru":"Бердов песочник","ebird":"baisan","inat":"3851"},
-{"la":"Calidris mauri","be":"Пясочнік Берынга","en":"Western Sandpiper","pt":"Pilrito-miúdo","pl":"biegus alaskański","ru":"Полулапчатый песочник","ebird":"wessan","inat":"3855"},
+{"la":"Calidris pusilla","be":"Пясочнік Берынга","en":"Semipalmated Sandpiper","pt":"Pilrito-rasteirinho","pl":"biegus tundrowy","ru":"Полулапчатый песочник","ebird":"semsan","inat":"3862"},
 {"la":"Calidris alba","be":"Пясчанка","en":"Sanderling","pt":"Pilrito-das-praias","pl":"piaskowiec","ru":"Песчанка","ebird":"sander","inat":"3849"},
 {"la":"Tringa semipalmata","be":"Перапончатапалы кулік","en":"Willet","pt":"Maçarico-d'asa-branca","pl":"błotowiec (nadmorski)","ru":"Перепончатопалый улит","ebird":"willet1","inat":"144491"},
 {"la":"Calidris falcinellus","be":"Кулік-гразевік","en":"Broad-billed Sandpiper","pt":"Pilrito-de-bico-grosso","pl":"biegus płaskodzioby","ru":"Грязовик","ebird":"brbsan","inat":"339594"},
