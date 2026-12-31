@@ -444,6 +444,16 @@ footer,
     height: min(320px, 45vh);
 }
 
+/* Вертыкальнае фота: вышэйшая рамка, каб птушка была відаць цалкам */
+.holiday-card .fixed-photo {
+    object-position: center 30%;
+}
+
+#day-dialog .holiday-card .fixed-photo {
+    height: auto;
+    aspect-ratio: 8 / 7;
+}
+
 #day-dialog .holiday-text {
     padding: 14px 16px;
 }
