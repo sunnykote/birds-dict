@@ -252,6 +252,14 @@ footer,
     cursor: pointer;
 }
 
+.more-countries::after {
+    content: " ▾";
+}
+
+.more-countries[aria-expanded="true"]::after {
+    content: " ▴";
+}
+
 #country-filter button:hover {
     background: #e8f0f7;
 }
