@@ -61,9 +61,10 @@ function soundUrl(bird) {
         "&fields=(uri:!t,sounds:(file_url:!t,attribution:!t,license_code:!t))";
 }
 
-function collect(data, key, urlField) {
+function collect(data, key, urlField, limit = Infinity) {
     return data.results.flatMap(observation =>
         (observation[key] || [])
+            .slice(0, limit)
             .filter(item => item[urlField] && LICENSES.includes(item.license_code))
             .map(item => ({
                 url: item[urlField],
@@ -84,7 +85,8 @@ async function loadMedia(bird, kind, options) {
         const data = await queuedFetch(url, options);
         if (data === null) return null;
         items = kind === "photo"
-            ? collect(data, "photos", "url").map(p => ({ ...p, url: p.url.replace("/square.", "/medium.") }))
+            // Першае фота звычайна найлепшае, далей часта ідуць крылы, хвост ці краявід.
+            ? collect(data, "photos", "url", 1).map(p => ({ ...p, url: p.url.replace("/square.", "/medium.") }))
             : collect(data, "sounds", "file_url");
         if (items.length > 0) break;
     }
