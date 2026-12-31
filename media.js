@@ -4,6 +4,7 @@ const LICENSES = ["cc0", "cc-by", "cc-by-nc"];
 // iNaturalist просіць каля 60 запытаў у хвіліну: першыя ідуць адразу, далей адзін за секунду.
 const REQUEST_BURST = 12;
 const REQUEST_GAP_MS = 1000;
+const RETRY_DELAYS_MS = [1500, 4000]; // паўторы, калі сетка ці iNaturalist часова не адказалі
 
 const mediaCache = new Map();
 const requestQueue = [];
@@ -19,6 +20,18 @@ function refill() {
     runQueue();
 }
 
+function retryLater(job, error) {
+    if (error.isFinal || job.retries >= RETRY_DELAYS_MS.length) {
+        job.reject(error);
+        return;
+    }
+    setTimeout(() => {
+        requestQueue.unshift(job);
+        runQueue();
+    }, RETRY_DELAYS_MS[job.retries]);
+    job.retries += 1;
+}
+
 function runQueue() {
     while (requestQueue.length > 0 && tokens > 0) {
         const job = requestQueue.shift();
@@ -30,17 +43,21 @@ function runQueue() {
         if (refillTimer === null) refillTimer = setInterval(refill, REQUEST_GAP_MS);
         fetch(job.url)
             .then(response => {
-                if (!response.ok) throw new Error(`iNaturalist: ${response.status}`);
+                if (!response.ok) {
+                    const error = new Error(`iNaturalist: ${response.status}`);
+                    error.isFinal = response.status < 500 && response.status !== 429;
+                    throw error;
+                }
                 return response.json();
             })
-            .then(job.resolve, job.reject);
+            .then(job.resolve, error => retryLater(job, error));
     }
 }
 
 // Просьбы карыстальніка (urgent) ідуць наперадзе фонавай загрузкі фота.
 function queuedFetch(url, { urgent = false, isWanted = () => true } = {}) {
     return new Promise((resolve, reject) => {
-        const job = { url, isWanted, resolve, reject };
+        const job = { url, isWanted, resolve, reject, retries: 0 };
         if (urgent) requestQueue.unshift(job);
         else requestQueue.push(job);
         runQueue();
@@ -86,7 +103,8 @@ async function loadMedia(bird, kind, options) {
         if (data === null) return null;
         items = kind === "photo"
             // Першае фота звычайна найлепшае, далей часта ідуць крылы, хвост ці краявід.
-            ? collect(data, "photos", "url", 1).map(p => ({ ...p, url: p.url.replace("/square.", "/medium.") }))
+            // Анімацыі (GIF) прапускаем: яны важаць да дзясяткаў мегабайт.
+            ? collect(data, "photos", "url", 1).filter(p => /\.(jpe?g|png|webp)$/i.test(p.url)).map(p => ({ ...p, url: p.url.replace("/square.", "/medium.") }))
             : collect(data, "sounds", "file_url");
         if (items.length > 0) break;
     }

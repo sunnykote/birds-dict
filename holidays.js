@@ -244,6 +244,43 @@ function holidayWhen({ time, daysLeft }) {
 }
 
 // Запаўняе картку свята: дата, назва, выпадковая птушка, спасылка на eBird і фота.
+function loadImage(url, alt) {
+    return new Promise((resolve, reject) => {
+        const image = element("img");
+        image.alt = alt;
+        image.addEventListener("load", () => resolve(image));
+        image.addEventListener("error", () => reject(new Error(`Фота не адкрылася: ${url}`)));
+        image.src = url;
+    });
+}
+
+async function addHolidayPhoto(box, credit, bird) {
+    credit.textContent = "Фота загружаецца…";
+    try {
+        let photos = await loadMedia(bird, "photo", { urgent: true });
+        if (photos.length === 0) {
+            credit.textContent = "Фота не знайшлося";
+            return;
+        }
+        for (let attempt = 1; ; attempt += 1) {
+            const photo = pickRandom(photos);
+            try {
+                box.prepend(await loadImage(photo.url, bird.be || bird.en));
+                showCredit(credit, photo);
+                return;
+            } catch (error) {
+                photos = photos.filter(item => item !== photo);
+                if (attempt === 3 || photos.length === 0) throw error;
+            }
+        }
+    } catch (error) {
+        const retry = element("button", "holiday-more", "Фота не загрузілася. Паспрабаваць яшчэ раз");
+        retry.type = "button";
+        retry.addEventListener("click", () => addHolidayPhoto(box, credit, bird));
+        credit.replaceChildren(retry);
+    }
+}
+
 async function fillHoliday(box, holiday, when) {
     const latin = pickRandom(holiday.species);
     const bird = [...birds, ...EXTRA_BIRDS].find(item => item.la === latin);
@@ -259,20 +296,7 @@ async function fillHoliday(box, holiday, when) {
     box.replaceChildren(text);
     box.hidden = false;
 
-    try {
-        const photos = await loadMedia(bird, "photo", { urgent: true });
-        if (photos.length === 0) return;
-        const photo = pickRandom(photos);
-        const image = element("img");
-        image.alt = bird.be || bird.en;
-        image.addEventListener("load", () => {
-            box.prepend(image);
-            showCredit(credit, photo);
-        });
-        image.src = photo.url;
-    } catch (error) {
-        // Без фота картка застаецца карыснай: дата, назва і спасылка ўжо паказаны.
-    }
+    await addHolidayPhoto(box, credit, bird);
 }
 
 const upcomingHoliday = nextHoliday(new Date());
