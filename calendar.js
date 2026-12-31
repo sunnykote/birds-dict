@@ -13,6 +13,7 @@ let onlyMagpies = false; // уключаецца кнопкай «Сарока»
 
 function openHolidays(holidays) {
     const cards = holidays.map(holiday => {
+        track("holiday_open", { holiday_name: holiday.name, holiday_country: holiday.country });
         const card = element("article", "holiday-card");
         fillHoliday(card, holiday, holidayDay(holiday.time));
         return card;
@@ -97,12 +98,16 @@ function createFilter() {
     // Сарокі і краіны не спалучаюцца: выбар аднаго скідвае другое
     magpies.addEventListener("click", () => {
         onlyMagpies = !onlyMagpies;
+        if (onlyMagpies) track("calendar_filter", { filter_name: "Сарока" });
         chosenCountries.clear();
         update();
     });
     buttons.forEach((button, country) => button.addEventListener("click", () => {
         onlyMagpies = false;
-        if (!chosenCountries.delete(country)) chosenCountries.add(country);
+        if (!chosenCountries.delete(country)) {
+            chosenCountries.add(country);
+            track("calendar_filter", { filter_name: country });
+        }
         update();
     }));
     more.addEventListener("click", () => {
@@ -137,6 +142,7 @@ function showCurrentView() {
     const open = location.hash === "#calendar";
     if (open === !calendarView.hidden) return;
     if (open) {
+        track("calendar_open");
         listScroll = window.scrollY;
     } else if (dayDialog.open) {
         dayDialog.close();

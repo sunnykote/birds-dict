@@ -298,7 +298,7 @@ async function fillHoliday(box, holiday, when) {
     text.append(
         element("p", "holiday-when", `${when} · ${holiday.country}`),
         element("h2", "", holiday.name),
-        externalLink(ebirdUrl(bird), `${bird.be || bird.en} на eBird ↗`),
+        ebirdLink(bird, `${birdName(bird)} на eBird ↗`),
         credit
     );
     if (holiday.note) text.querySelector("h2").after(element("p", "holiday-note", holiday.note));
