@@ -107,7 +107,8 @@ footer,
     width: 150px;
     contain: size; /* вышыню задае тэкст, а не прапорцыі фота */
     flex-shrink: 0;
-    object-fit: cover;
+    object-fit: contain; /* фота відаць цалкам, без абразання */
+    background: #17324a;
 }
 
 .holiday-text {
@@ -445,16 +446,19 @@ footer,
 
 #day-dialog .holiday-card img {
     width: 100%;
-    height: min(320px, 45vh);
+    height: auto;
+    max-height: 65vh;
+    contain: none; /* вышыня паводле прапорцый фота */
 }
 
 /* Вертыкальнае фота: вышэйшая рамка, каб птушка была відаць цалкам */
 .holiday-card .fixed-photo {
+    object-fit: cover;
     object-position: center 30%;
 }
 
 #day-dialog .holiday-card .fixed-photo {
-    height: auto;
+    max-height: none;
     aspect-ratio: 8 / 7;
 }
 
