@@ -107,7 +107,8 @@ footer,
     width: 150px;
     contain: size; /* вышыню задае тэкст, а не прапорцыі фота */
     flex-shrink: 0;
-    object-fit: cover;
+    object-fit: contain; /* фота відаць цалкам, без абразання */
+    background: #17324a;
 }
 
 .holiday-text {
@@ -289,17 +290,25 @@ footer,
     margin-left: 16px;
 }
 
-#magpie-holidays {
-    padding: 4px 0;
-    border: 0;
-    background: none;
+#magpie-filter {
+    padding: 4px 10px;
+    border: 1px solid #4c81af;
+    border-radius: 5px;
+    background: white;
     color: #2b5779;
     font: inherit;
     cursor: pointer;
 }
 
-#magpie-holidays span {
-    text-decoration: underline;
+#magpie-filter:hover {
+    background: #e8f0f7;
+}
+
+#magpie-filter[aria-pressed="true"] {
+    background: #f2c94c;
+    border-color: #1d3f58;
+    color: #1d3f58;
+    font-weight: bold;
 }
 
 .swatch {
@@ -425,10 +434,6 @@ footer,
     cursor: pointer;
 }
 
-#day-title {
-    margin: 0;
-}
-
 #day-holidays {
     display: grid;
     gap: 16px;
@@ -441,16 +446,19 @@ footer,
 
 #day-dialog .holiday-card img {
     width: 100%;
-    height: min(320px, 45vh);
+    height: auto;
+    max-height: 65vh;
+    contain: none; /* вышыня паводле прапорцый фота */
 }
 
 /* Вертыкальнае фота: вышэйшая рамка, каб птушка была відаць цалкам */
 .holiday-card .fixed-photo {
+    object-fit: cover;
     object-position: center 30%;
 }
 
 #day-dialog .holiday-card .fixed-photo {
-    height: auto;
+    max-height: none;
     aspect-ratio: 8 / 7;
 }
 
