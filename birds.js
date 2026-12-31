@@ -90,7 +90,7 @@ const birds = [
 {"la":"Mergus serrator","be":"Даўганосы савук","en":"Red-breasted Merganser","pt":"Merganso-de-poupa","pl":"szlachar","ru":"Длинноносый крохаль","ebird":"rebmer","inat":"6996"},
 {"la":"Mergus merganser","be":"Вялікі савук","en":"Common Merganser","pt":"Merganso-grande","pl":"nurogęś","ru":"Большой крохаль","ebird":"commer","inat":"7004"},
 {"la":"Lophodytes cucullatus","be":"Амерыканскі савук","en":"Hooded Merganser","pt":"Merganso-capuchinho","pl":"kapturnik","ru":"Американский крохаль","ebird":"hoomer","inat":"7109"},
-{"la":"Phoenicopterus ruber","be":"Чырванакрылы фламінга","en":"American Flamingo","pt":"Flamingo-americano","pl":"flaming karmazynowy","ru":"Фламинго","ebird":"grefla2","inat":"4257"},
+{"la":"Phoenicopterus roseus","be":"Чырванакрылы фламінга","en":"Greater Flamingo","pt":"Flamingo-comum","pl":"flaming różowy","ru":"Фламинго","ebird":"grefla3","inat":"73222"},
 {"la":"Egretta garzetta","be":"Малая белая чапля","en":"Little Egret","pt":"Garça-branca-pequena","pl":"czapla nadobna","ru":"Малая белая цапля","ebird":"litegr","inat":"4943"},
 {"la":"Ardea alba","be":"Вялікая белая чапля","en":"Great Egret","pt":"Garça-branca-grande","pl":"czapla biała","ru":"Большая белая цапля","ebird":"greegr","inat":"144455"},
 {"la":"Ardea cinerea","be":"Шэрая чапля","en":"Gray Heron","pt":"Garça-real","pl":"czapla siwa","ru":"Серая цапля","ebird":"graher1","inat":"4954"},
