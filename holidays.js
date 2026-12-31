@@ -35,10 +35,13 @@ const EXTRA_BIRDS = [
 const HOLIDAYS = [
     // Беларускі народны каляндар: belshkola.org/narodny-kaliandar-2027, seminarzkr.narod.ru, be.wikipedia.org (Благавешчанне)
     { country: "Беларусь", date: [1, 31], name: "Апанас, Гусінае свята", folk: true, species: ["Anser anser"] },
+    { country: "Беларусь", date: [3, 14], name: "Аўдоцця Вясноўка", note: "Гукалі вясну і выпякалі фігуркі птушак", folk: true, species: ["Alauda arvensis"] },
     { country: "Беларусь", date: [3, 17], name: "Герасім Гракоўнік", note: "Герасім гракоў прыгнаў", folk: true, species: ["Corvus frugilegus"] },
     { country: "Беларусь", date: [3, 18], name: "Марк", note: "Грак вяртаецца з выраю", folk: true, species: ["Corvus frugilegus"] },
     { country: "Беларусь", date: [3, 19], name: "Язэп", note: "На Вілейшчыне чакалі прылёту бусла", folk: true, species: ["Ciconia ciconia"] },
     { country: "Беларусь", date: [3, 22], name: "Саракі, свята птушак", note: "На Саракі сарока пачынае віць гняздо", folk: true, species: ["Pica pica"] },
+    { country: "Беларусь", date: [3, 25], name: "Дабравешчанне", note: "Чакалі прылёту бусла і пяклі «буславы лапы»", folk: true, species: ["Ciconia ciconia"] },
+    { country: "Беларусь", date: [4, 1], name: "Міжнародны дзень птушак", species: ANY_BIRD },
     { country: "Беларусь", date: [4, 7], name: "Благавешчанне", note: "Свята прылёту бусла", folk: true, species: ["Ciconia ciconia"] },
     { country: "Беларусь", date: [4, 23], name: "Войцах", note: "Святы Войцах выпусціў жаўранка з меху", folk: true, species: ["Alauda arvensis"] },
     { country: "Беларусь", date: [5, 6], name: "Юр'е", note: "З Юр'я пачынае куваць зязюля", folk: true, species: ["Cuculus canorus"] },
@@ -59,6 +62,9 @@ const HOLIDAYS = [
     { country: "Украіна", date: [3, 14], name: "Яўдохі", note: "Ластавак частавалі хлебнымі крошкамі", folk: true, species: ["Hirundo rustica"] },
     { country: "Украіна", date: [3, 17], name: "Герасім-гракоўнік", note: "Чакалі гракоў з выраю", folk: true, species: ["Corvus frugilegus"] },
     { country: "Украіна", date: [3, 22], name: "Сорак святых", note: "Пяклі печыва ў выглядзе жаўрукоў", folk: true, species: ["Alauda arvensis"] },
+    { country: "Украіна", date: [3, 30], name: "Цёплага Аляксея", note: "Месцамі пяклі печыва ў выглядзе жаўрукоў", folk: true, species: ["Alauda arvensis"] },
+    { country: "Украіна", date: [4, 1], name: "Дзень птушак", species: ANY_BIRD },
+    { country: "Украіна", date: [4, 7], name: "Дабравешчанне", note: "Пяклі печыва ў выглядзе птушак і «буславы лапкі»", folk: true, species: ["Ciconia ciconia"] },
     { country: "Украіна", date: [5, 15], name: "Барысаў дзень", note: "Салаўінае свята", folk: true, species: ["Luscinia luscinia"] },
     { country: "Украіна", date: [9, 13], name: "Купрыянаў дзень", note: "Жураўліны адлёт", folk: true, species: ["Grus grus"] },
     { country: "Украіна", date: [9, 14], name: "Сямёнаў дзень", note: "Святкавалі, каб вераб'і не раскублілі страху", folk: true, species: ["Passer domesticus"] },
@@ -79,6 +85,9 @@ const HOLIDAYS = [
     { country: "Расія", date: [11, 12], name: "Сініцын дзень", species: ["Parus major"] },
 
     // Польшча, назвы па-польску: gov.pl/web/rdos-bydgoszcz, zoofaster.pl
+    { country: "Польшча", date: [1, 21], name: "Świętej Agnieszki", note: "Święta Agnieszka wypuszcza skowronka z mieszka", folk: true, species: ["Alauda arvensis"] },
+    { country: "Польшча", date: [3, 20], name: "Dzień Wróbla", species: ["Passer domesticus"] },
+    { country: "Польшча", date: [3, 25], name: "Zwiastowanie, powitanie bocianów", note: "Na Podlasiu pieczono „busłowe łapy”", folk: true, species: ["Ciconia ciconia"] },
     { country: "Польшча", date: [4, 9], name: "Dzień Gołębia", species: ["Columba livia"] },
     { country: "Польшча", date: [5, 31], name: "Dzień Bociana Białego", species: ["Ciconia ciconia"] },
 
