@@ -7,6 +7,7 @@ const calendarView = document.getElementById("calendar");
 const dayDialog = document.getElementById("day-dialog");
 let calendarYear = new Date(upcomingHoliday.time).getUTCFullYear();
 let listScroll = 0;
+const chosenCountries = new Set(); // пусты набор азначае ўсе краіны
 
 function openDay(time, holidays) {
     const cards = holidays.map(holiday => {
@@ -16,6 +17,11 @@ function openDay(time, holidays) {
     });
     document.getElementById("day-holidays").replaceChildren(...cards);
     dayDialog.showModal();
+}
+
+function dayKind(holidays) {
+    if (holidays.every(holiday => holiday.folk)) return "folk";
+    return holidays.some(holiday => holiday.folk) ? "mixed" : "modern";
 }
 
 function createMonth(year, month, holidaysByTime, today) {
@@ -36,8 +42,9 @@ function createMonth(year, month, holidaysByTime, today) {
         if (holidays) {
             const names = holidays.map(holiday => holiday.name).join("; ");
             cell.type = "button";
-            cell.classList.add("bird-day");
+            cell.classList.add("bird-day", dayKind(holidays));
             cell.title = names;
+            if (holidays.length > 1) cell.dataset.count = holidays.length;
             cell.setAttribute("aria-label", `${holidayDay(time)}: ${names}`);
             cell.addEventListener("click", () => openDay(time, holidays));
         }
@@ -47,9 +54,39 @@ function createMonth(year, month, holidaysByTime, today) {
     return section;
 }
 
+function isChosen(holiday) {
+    return chosenCountries.size === 0 || chosenCountries.has(holiday.country);
+}
+
+function createFilter() {
+    const counts = new Map();
+    HOLIDAYS.forEach(({ country }) => counts.set(country, (counts.get(country) || 0) + 1));
+    const all = element("button", "", `Усе (${HOLIDAYS.length})`);
+    const buttons = new Map([...counts].map(([country, count]) =>
+        [country, element("button", "", `${country} (${count})`)]));
+
+    function update() {
+        all.setAttribute("aria-pressed", chosenCountries.size === 0);
+        buttons.forEach((button, country) => button.setAttribute("aria-pressed", chosenCountries.has(country)));
+        renderCalendar();
+    }
+
+    all.addEventListener("click", () => {
+        chosenCountries.clear();
+        update();
+    });
+    buttons.forEach((button, country) => button.addEventListener("click", () => {
+        if (!chosenCountries.delete(country)) chosenCountries.add(country);
+        update();
+    }));
+    [all, ...buttons.values()].forEach(button => { button.type = "button"; });
+    document.getElementById("country-filter").append(all, ...buttons.values());
+    update();
+}
+
 function renderCalendar() {
     const holidaysByTime = new Map();
-    holidaysInYear(calendarYear).forEach(holiday => {
+    holidaysInYear(calendarYear).filter(isChosen).forEach(holiday => {
         holidaysByTime.set(holiday.time, [...(holidaysByTime.get(holiday.time) || []), holiday]);
     });
     const now = new Date();
@@ -69,7 +106,6 @@ function showCurrentView() {
     if (open === !calendarView.hidden) return;
     if (open) {
         listScroll = window.scrollY;
-        renderCalendar();
     } else if (dayDialog.open) {
         dayDialog.close();
     }
@@ -85,4 +121,5 @@ dayDialog.addEventListener("click", event => {
     if (event.target === dayDialog) dayDialog.close(); // клік па фоне вакол акна
 });
 window.addEventListener("hashchange", showCurrentView);
+createFilter();
 showCurrentView();
