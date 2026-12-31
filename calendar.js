@@ -38,6 +38,7 @@ function createMonth(year, month, holidaysByTime, today) {
             cell.type = "button";
             cell.classList.add("bird-day");
             cell.title = names;
+            if (holidays.length > 1) cell.dataset.count = holidays.length;
             cell.setAttribute("aria-label", `${holidayDay(time)}: ${names}`);
             cell.addEventListener("click", () => openDay(time, holidays));
         }

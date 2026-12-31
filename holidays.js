@@ -5,7 +5,7 @@ const SONGBIRDS = ["Luscinia luscinia", "Turdus philomelos", "Sylvia atricapilla
 const WINTER_BIRDS = ["Pyrrhula pyrrhula", "Bombycilla garrulus", "Parus major"];
 const MIGRANTS = ["Hirundo rustica", "Grus grus", "Ciconia ciconia", "Cuculus canorus"];
 
-// Парадак важны: калі на адзін дзень прыпадае некалькі святаў, паказваецца тое, што вышэй.
+// Парадак важны: калі на адзін дзень прыпадае некалькі святаў, першым ідзе тое, што вышэй.
 // Спачатку Беларусь, потым Украіна, Расія, Польшча і астатні свет.
 const HOLIDAYS = [
     // Беларускі народны каляндар: belshkola.org/narodny-kaliandar-2027, seminarzkr.narod.ru, be.wikipedia.org (Благавешчанне)
@@ -13,7 +13,7 @@ const HOLIDAYS = [
     { country: "Беларусь", date: [3, 17], name: "Герасім Гракоўнік", note: "Герасім гракоў прыгнаў", species: ["Corvus frugilegus"] },
     { country: "Беларусь", date: [3, 18], name: "Марк", note: "Грак вяртаецца з выраю", species: ["Corvus frugilegus"] },
     { country: "Беларусь", date: [3, 19], name: "Язэп", note: "На Вілейшчыне чакалі прылёту бусла", species: ["Ciconia ciconia"] },
-    { country: "Беларусь", date: [3, 22], name: "Саракі, свята птушак", note: "Прылятае 40 выраяў", species: ["Alauda arvensis"] },
+    { country: "Беларусь", date: [3, 22], name: "Саракі, свята птушак", note: "На Саракі сарока пачынае віць гняздо", species: ["Pica pica"] },
     { country: "Беларусь", date: [4, 7], name: "Благавешчанне", note: "Свята прылёту бусла", species: ["Ciconia ciconia"] },
     { country: "Беларусь", date: [4, 23], name: "Войцах", note: "Святы Войцах выпусціў жаўранка з меху", species: ["Alauda arvensis"] },
     { country: "Беларусь", date: [5, 6], name: "Юр'е", note: "З Юр'я пачынае куваць зязюля", species: ["Cuculus canorus"] },
@@ -30,14 +30,22 @@ const HOLIDAYS = [
 
     // Украінскі народны каляндар: engage.org.ua, ukrinform.ua
     { country: "Украіна", date: [3, 14], name: "Яўдохі", note: "Ластавак частавалі хлебнымі крошкамі", species: ["Hirundo rustica"] },
+    { country: "Украіна", date: [3, 17], name: "Герасім-гракоўнік", note: "Чакалі гракоў з выраю", species: ["Corvus frugilegus"] },
+    { country: "Украіна", date: [3, 22], name: "Сорак святых", note: "Пяклі печыва ў выглядзе жаўрукоў", species: ["Alauda arvensis"] },
+    { country: "Украіна", date: [5, 15], name: "Барысаў дзень", note: "Салаўінае свята", species: ["Luscinia luscinia"] },
+    { country: "Украіна", date: [9, 13], name: "Купрыянаў дзень", note: "Жураўліны адлёт", species: ["Grus grus"] },
     { country: "Украіна", date: [9, 14], name: "Сямёнаў дзень", note: "Святкавалі, каб вераб'і не раскублілі страху", species: ["Passer domesticus"] },
 
     // Расія: Саюз аховы птушак Расіі (rbcu.ru), народны каляндар (opentextnn.ru)
     { country: "Расія", date: [1, 15], name: "Дзень зімуючых птушак", species: WINTER_BIRDS },
     { country: "Расія", date: [3, 14], name: "Жаўрукі", note: "Веснавыя птушкі абвяшчаюць прыход вясны", species: ["Alauda arvensis"] },
+    { country: "Расія", date: [3, 17], name: "Герасім-гракоўнік", note: "Пяклі печыва ў выглядзе гракоў", species: ["Corvus frugilegus"] },
+    { country: "Расія", date: [3, 22], name: "Саракі", note: "Сорак птушак прылятае", species: ["Alauda arvensis"] },
+    { country: "Расія", date: [4, 7], name: "Дабравешчанне", note: "На Дабравешчанне сустракай буслоў", species: ["Ciconia ciconia"] },
     { country: "Расія", date: [4, 17], name: "Іосіф-Песняпевец", note: "Жураўлі вяртаюцца з поўдня", species: ["Grus grus"] },
     { country: "Расія", date: [4, 27], name: "Мартын, крумкачова свята", note: "Крумкачу выстаўлялі кашу", species: ["Corvus corax"] },
     { country: "Расія", date: [5, 8], name: "Маркаў дзень", note: "Чакалі прылёту пеўчых птушак", species: SONGBIRDS },
+    { country: "Расія", date: [5, 15], name: "Барыс і Глеб", note: "Салаўіны дзень", species: ["Luscinia luscinia"] },
     { country: "Расія", date: [7, 3], name: "Мяфодзій, свята перапёлачнікаў", species: ["Coturnix coturnix"] },
     { country: "Расія", date: { month: 9, weekday: 0, nth: 2 }, name: "Дзень жураўля", species: ["Grus grus"] },
     { country: "Расія", date: [11, 12], name: "Сініцын дзень", species: ["Parus major"] },
@@ -162,4 +170,19 @@ async function fillHoliday(box, holiday, when) {
 }
 
 const upcomingHoliday = nextHoliday(new Date());
-fillHoliday(document.getElementById("holiday"), upcomingHoliday, holidayWhen(upcomingHoliday));
+
+function showUpcomingHoliday() {
+    const box = document.getElementById("holiday");
+    fillHoliday(box, upcomingHoliday, holidayWhen(upcomingHoliday));
+
+    const { time } = upcomingHoliday;
+    const sameDay = holidaysInYear(new Date(time).getUTCFullYear()).filter(holiday => holiday.time === time);
+    if (sameDay.length < 2) return;
+    const others = sameDay.slice(1).map(holiday => `${holiday.name} (${holiday.country})`).join(", ");
+    const more = element("button", "holiday-more", `Яшчэ ў гэты дзень: ${others}`);
+    more.type = "button";
+    more.addEventListener("click", () => openDay(time, sameDay)); // openDay — у calendar.js
+    box.querySelector(".holiday-credit").before(more);
+}
+
+showUpcomingHoliday();
