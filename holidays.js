@@ -311,7 +311,7 @@ function showUpcomingHoliday() {
     const others = sameDay.slice(1).map(holiday => `${holiday.name} (${holiday.country})`).join(", ");
     const more = element("button", "holiday-more", `Яшчэ ў гэты дзень: ${others}`);
     more.type = "button";
-    more.addEventListener("click", () => openDay(time, sameDay)); // openDay — у calendar.js
+    more.addEventListener("click", () => openHolidays(sameDay)); // openHolidays — у calendar.js
     box.querySelector(".holiday-credit").before(more);
 }
 

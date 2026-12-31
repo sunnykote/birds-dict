@@ -7,6 +7,7 @@ const REQUEST_GAP_MS = 1000;
 const RETRY_DELAYS_MS = [1500, 4000]; // паўторы, калі сетка ці iNaturalist часова не адказалі
 
 const mediaCache = new Map();
+const pendingMedia = new Map();
 const requestQueue = [];
 let tokens = REQUEST_BURST;
 let refillTimer = null;
@@ -91,7 +92,17 @@ function collect(data, key, urlField, limit = Infinity) {
 }
 
 // Вяртае спіс файлаў або null, калі картка ўжо сышла з экрана.
-async function loadMedia(bird, kind, options) {
+function loadMedia(bird, kind, options = {}) {
+    if (!options.urgent) return fetchMedia(bird, kind, options);
+    // Некалькі картак адной птушкі чакаюць адзін агульны запыт.
+    const key = `${kind}:${bird.inat}`;
+    if (!pendingMedia.has(key)) {
+        pendingMedia.set(key, fetchMedia(bird, kind, options).finally(() => pendingMedia.delete(key)));
+    }
+    return pendingMedia.get(key);
+}
+
+async function fetchMedia(bird, kind, options) {
     const cacheKey = `${kind}:${bird.inat}`;
     if (mediaCache.has(cacheKey)) return mediaCache.get(cacheKey);
     if (!bird.inat) return [];
