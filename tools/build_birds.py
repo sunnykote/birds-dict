@@ -63,6 +63,8 @@ def main():
         missing = [field for field, value in bird.items() if not value]
         if missing:
             print(f"Няма дадзеных: {latin}: {', '.join(missing)}")
+        if american and american != bird["en"]:
+            bird["us"] = american  # не паказваецца, толькі для пошуку
         birds.append(bird)
 
     lines = ",\n".join(
