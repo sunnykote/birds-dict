@@ -134,6 +134,12 @@ footer,
     color: #f2c94c;
 }
 
+.holiday-text .holiday-note {
+    margin-bottom: 8px;
+    color: #c9dae6;
+    font-style: italic;
+}
+
 .holiday-text a {
     color: white;
 }
