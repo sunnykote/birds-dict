@@ -10,24 +10,24 @@
 
 <body>
 
-<header>
-    <h1>Птушыны слоўнік</h1>
-    <a class="donate-button"
-       href="https://www.paypal.com/donate/?hosted_button_id=2HCCJZRW76PVY"
-       target="_blank" rel="noopener">
-        Падтрымаць праект
-    </a>
+<header class="site-header">
+    <div class="header-inner">
+        <div class="header-title">
+            <h1>Птушыны слоўнік</h1>
+            <p>Усе птушкі Еўропы: назвы на шасці мовах, фота і галасы</p>
+        </div>
+        <a class="donate-button"
+           href="https://www.paypal.com/donate/?hosted_button_id=2HCCJZRW76PVY"
+           target="_blank" rel="noopener">Падтрымаць праект</a>
+        <form id="search-form" role="search">
+            <input type="search" id="search-input" placeholder="Назва птушкі"
+                   aria-label="Пошук па назве" autocomplete="off">
+            <button type="submit">Знайсці</button>
+        </form>
+    </div>
 </header>
 
 <main>
-    <h2>Усе птушкі Еўропы</h2>
-
-    <form id="search-form" role="search">
-        <input type="search" id="search-input" placeholder="Пошук па назве..."
-               aria-label="Пошук па назве" autocomplete="off">
-        <button type="submit">🔍 Пошук</button>
-    </form>
-
     <p id="result-count" aria-live="polite"></p>
     <ul id="all-birds"></ul>
 </main>
