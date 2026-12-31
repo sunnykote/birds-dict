@@ -35,7 +35,7 @@ const HOLIDAYS = [
     { country: "Увесь свет", date: [4, 1], name: "Міжнародны дзень птушак", species: ANY_BIRD },
     { country: "Увесь свет", date: [4, 14], name: "Сусветны дзень тупіка", species: ["Fratercula arctica"] },
     { country: "Увесь свет", date: [4, 21], name: "Сусветны дзень кулёна", species: ["Numenius arquata"] },
-    { country: "Увесь свет", date: [4, 26], name: "Міжнародны дзень фламінга", species: ["Phoenicopterus ruber"] },
+    { country: "Увесь свет", date: [4, 26], name: "Міжнародны дзень фламінга", species: ["Phoenicopterus roseus"] },
     { country: "Увесь свет", date: [4, 27], name: "Міжнародны дзень крумкача і вароны", species: ["Corvus corax"] },
     { country: "Увесь свет", date: { month: 5, weekday: 0, nth: 1 }, name: "Міжнародны дзень світальнага хору птушак", species: ["Luscinia luscinia", "Turdus merula"] },
     { country: "Увесь свет", date: { month: 5, weekday: 6, nth: 2 }, name: "Сусветны дзень мігрыруючых птушак", species: MIGRANTS },
