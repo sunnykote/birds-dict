@@ -49,7 +49,8 @@ function queuedFetch(url, { urgent = false, isWanted = () => true } = {}) {
 
 function photoUrl(bird, onlyAlive) {
     const alive = onlyAlive ? "&term_id=17&term_value_id=18" : "";
-    return `${INAT_API}?taxon_id=${bird.inat}&quality_grade=research` +
+    // sounds=false: да запісаў голасу часта дадаюць спектраграму замест фота птушкі.
+    return `${INAT_API}?taxon_id=${bird.inat}&quality_grade=research&sounds=false` +
         `&photo_license=${LICENSES.join(",")}${alive}&order_by=votes&per_page=30` +
         "&fields=(uri:!t,photos:(url:!t,attribution:!t,license_code:!t))";
 }
