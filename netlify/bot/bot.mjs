@@ -11,7 +11,14 @@ const NAME_ROWS = [
 const MAX_CHOICES = 10;
 const PHOTO_ATTEMPTS = 3;
 const HELP = "Напішы назву птушкі па-беларуску, па-ўкраінску, па-польску, па-руску, па-англійску, " +
-    "па-партугальску ці на латыні, і я прынясу картку.\n\nПаспрабуй: сарока, бусел, magpie";
+    "па-партугальску ці на латыні, і я прынясу картку.\n\nПаспрабуй: сарока, бусел, magpie\n" +
+    "Ці атрымай выпадковую птушку: /random";
+
+// Меню каманд у Тэлеграме
+export const COMMANDS = [
+    { command: "random", description: "Выпадковая птушка" },
+    { command: "help", description: "Як карыстацца ботам" }
+];
 
 export function createTelegram(token) {
     return async function telegram(method, params = {}) {
@@ -187,8 +194,13 @@ export function createBot({ birds, telegram }) {
 
     async function answerText(chatId, text) {
         const say = (message, markup) => telegram("sendMessage", { chat_id: chatId, text: message, reply_markup: markup });
+        const command = text?.match(/^\/\w+/)?.[0];
+        if (command === "/random") {
+            await sendCard(chatId, birds[Math.floor(Math.random() * birds.length)]);
+            return;
+        }
         if (!text || text.startsWith("/")) {
-            await say(text?.startsWith("/start") ? `Прывітанне! Я ведаю ${birds.length} птушак Еўропы.\n\n${HELP}` : HELP);
+            await say(command === "/start" ? `Прывітанне! Я ведаю ${birds.length} птушак Еўропы.\n\n${HELP}` : HELP);
             return;
         }
         const found = search(birds, text.slice(0, 100));

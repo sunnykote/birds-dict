@@ -1,7 +1,7 @@
 // Тэлеграм-бот @phalacrocorax_bot. Токен ляжыць у наладах Netlify (TELEGRAM_BOT_TOKEN), не ў кодзе.
 import { createHash, timingSafeEqual } from "node:crypto";
 import birds from "../bot/birds.mjs";
-import { SITE, createBot, createTelegram } from "../bot/bot.mjs";
+import { COMMANDS, SITE, createBot, createTelegram } from "../bot/bot.mjs";
 
 // Netlify чытае config без запуску кода, таму адрас тут тэкстам, не зменнай.
 export const config = { path: "/telegram-bot" };
@@ -33,6 +33,7 @@ export default async function handler(request, context) {
                     secret_token: webhookSecret(token),
                     allowed_updates: ["message", "callback_query"]
                 });
+                await telegram("setMyCommands", { commands: COMMANDS });
             }
             return Response.json({ ok: true, bot: username, connected: isProduction });
         } catch (error) {

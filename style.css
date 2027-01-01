@@ -176,10 +176,16 @@ footer,
     color: #c9dae6;
 }
 
-.calendar-link {
-    display: inline-block;
+.header-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-top: 16px;
+}
+
+.calendar-link {
     padding: 10px 16px;
+    line-height: 20px;
     border: 1px solid #8fb0c6;
     border-radius: 5px;
     color: white;

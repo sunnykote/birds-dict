@@ -203,6 +203,7 @@ function createMedia(bird, isVisible) {
 }
 
 document.querySelector(".donate-button").addEventListener("click", () => track("donate_click"));
+document.querySelectorAll(".bot-link").forEach(link => link.addEventListener("click", () => track("bot_click")));
 
 function loadGoogleAnalytics() {
     var script = document.createElement("script");
