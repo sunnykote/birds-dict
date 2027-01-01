@@ -1,4 +1,4 @@
-"""Збірае birds.js, старонкі птушак (birds/) і sitemap.xml з data.js, даведнікаў eBird і ID iNaturalist.
+"""Збірае birds.js, старонкі птушак (birds/), sitemap.xml і _redirects з data.js, даведнікаў eBird і ID iNaturalist.
 
 Запуск з любой папкі:  python3 tools/build_birds.py
 Запускайце пасля кожнай змены data.js, ebird*.js, inat_taxa.json або bird_page.html.
@@ -18,6 +18,33 @@ NAME_ROWS = [("la", "Лацінская"), ("en", "Англійская"), ("pt"
 EBIRD_NAMES = {
     "Falco peregrinoides": "Falco peregrinus pelegrinoides",
     "Acanthis hornemanni": "Acanthis flammea hornemanni/exilipes",
+}
+
+# Новая лацінская назва (eBird 2026) -> ранейшая. Па ранейшай птушку знаходзяць даведнікі ebird*.js,
+# пошук на сайце і старыя адрасы старонак.
+FORMER_NAMES = {
+    "Nannus troglodytes": "Troglodytes troglodytes",
+    "Grus virgo": "Anthropoides virgo",
+    "Schoeniclus schoeniclus": "Emberiza schoeniclus",
+    "Schoeniclus pusillus": "Emberiza pusilla",
+    "Schoeniclus rusticus": "Emberiza rustica",
+    "Schoeniclus aureolus": "Emberiza aureola",
+    "Schoeniclus chrysophrys": "Emberiza chrysophrys",
+    "Schoeniclus rutilus": "Emberiza rutila",
+    "Schoeniclus spodocephalus": "Emberiza spodocephala",
+    "Melophus melanocephalus": "Emberiza melanocephala",
+    "Melophus bruniceps": "Emberiza bruniceps",
+    "Fringillaria striolata": "Emberiza striolata",
+}
+
+# Коды, якія eBird змяніў у 2026 годзе; у ebird*.js яшчэ ранейшыя.
+EBIRD_CODES = {
+    "Butorides striata": "strher2",
+    "Numenius phaeopus": "whimbr5",
+    "Tringa semipalmata": "willet2",
+    "Apus affinis": "y00960",
+    "Muscicapa striata": "spofly2",
+    "Oenanthe lugens": "mouwhe14",
 }
 
 # Брытанскія назвы, якія eBird запісвае нязручна для слоўніка (падвіды і падвойныя назвы).
@@ -50,9 +77,13 @@ def by_latin(name):
     return result
 
 
-def page_path(bird):
+def latin_path(latin):
     """Адрас старонкі; такі ж будуе birdPage у script.js."""
-    return f"/birds/{bird['la'].lower().replace(' ', '-')}/"
+    return f"/birds/{latin.lower().replace(' ', '-')}/"
+
+
+def page_path(bird):
+    return latin_path(bird["la"])
 
 
 def bird_page(template, bird, relatives):
@@ -96,6 +127,8 @@ def write_pages(birds):
         folder = ROOT / path.strip("/")
         folder.mkdir(parents=True)
         (folder / "index.html").write_text(bird_page(template, bird, relatives), encoding="utf-8")
+    redirects = [f"{latin_path(former)} {latin_path(latin)} 301" for latin, former in FORMER_NAMES.items()]
+    (ROOT / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
     urls = "\n".join(f"  <url><loc>{SITE}{path}</loc></url>" for path in ["/", *paths])
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -119,7 +152,8 @@ def main():
     birds = []
     for row in load_array("data.js"):
         latin = row["Лацінская назва"]
-        key = EBIRD_NAMES.get(latin, latin)
+        former = FORMER_NAMES.get(latin)
+        key = EBIRD_NAMES.get(latin) or former or latin
         code = english.get(key, {}).get("speciesCode")
         american = english.get(key, {}).get("comName")
         bird = {
@@ -130,7 +164,7 @@ def main():
             "pl": polish.get(key, {}).get("comName"),
             "uk": UKRAINIAN_NAMES.get(latin) or ukrainian.get(latin),
             "ru": row["Руская назва"],
-            "ebird": code,
+            "ebird": EBIRD_CODES.get(latin, code),
             "inat": str(taxa[latin]) if latin in taxa else None,
         }
         missing = [field for field, value in bird.items() if not value]
@@ -138,6 +172,8 @@ def main():
             print(f"Няма дадзеных: {latin}: {', '.join(missing)}")
         if american and american != bird["en"]:
             bird["us"] = american  # не паказваецца, толькі для пошуку
+        if former:
+            bird["old"] = former  # таксама толькі для пошуку
         birds.append(bird)
 
     lines = ",\n".join(
