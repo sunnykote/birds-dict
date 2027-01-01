@@ -598,6 +598,36 @@ footer,
     color: #4b5563;
 }
 
+.heart-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 88%);
+    color: #1d3f58;
+    font-family: Arial, sans-serif;
+    font-size: 26px;
+    line-height: 44px;
+    cursor: pointer;
+}
+
+.heart-button:hover {
+    background: white;
+}
+
+.heart-button[aria-pressed="true"] {
+    color: #c81e3a;
+}
+
+/* Пакуль грузіцца іншае фота, незразумела, якому з іх ставіцца сэрцайка */
+.bird-photo.is-loading .heart-button {
+    visibility: hidden;
+}
+
 /* Лоадар фота — сарока, якая скача: у картках, на старонцы птушкі і ў святах */
 .is-loading {
     position: relative;
