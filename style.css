@@ -59,6 +59,30 @@ footer,
     white-space: nowrap;
 }
 
+.page-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.page-links a {
+    line-height: 18px;
+}
+
+.header-button {
+    padding: 9px 14px;
+    border: 1px solid #8fb0c6;
+    border-radius: 5px;
+    color: white;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.header-button:hover {
+    background: #2b5270;
+}
+
 .donate-button:hover {
     background: #f2c94c;
     color: #1d3f58;
@@ -176,10 +200,16 @@ footer,
     color: #c9dae6;
 }
 
-.calendar-link {
-    display: inline-block;
+.header-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-top: 16px;
+}
+
+.calendar-link {
     padding: 10px 16px;
+    line-height: 20px;
     border: 1px solid #8fb0c6;
     border-radius: 5px;
     color: white;
