@@ -3,9 +3,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import birds from "../bot/birds.mjs";
 import { SITE, createBot, createTelegram } from "../bot/bot.mjs";
 
-const PATH = "/telegram-bot";
-
-export const config = { path: PATH };
+// Netlify чытае config без запуску кода, таму адрас тут тэкстам, не зменнай.
+export const config = { path: "/telegram-bot" };
 
 // Тэлеграм дасылае гэты сакрэт з кожным запытам: так відаць, што піша сапраўды ён.
 function webhookSecret(token) {
@@ -30,7 +29,7 @@ export default async function handler(request, context) {
             const isProduction = context.deploy?.context === "production";
             if (isProduction) {
                 await telegram("setWebhook", {
-                    url: SITE + PATH,
+                    url: SITE + config.path,
                     secret_token: webhookSecret(token),
                     allowed_updates: ["message", "callback_query"]
                 });
