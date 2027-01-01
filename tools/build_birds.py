@@ -11,7 +11,8 @@ from string import Template
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://european-birds.netlify.app"
-NAME_ROWS = [("la", "Лацінская"), ("en", "Англійская"), ("pt", "Партугальская"), ("pl", "Польская"), ("ru", "Руская")]
+NAME_ROWS = [("la", "Лацінская"), ("en", "Англійская"), ("pt", "Партугальская"), ("uk", "Украінская"),
+             ("pl", "Польская"), ("ru", "Руская")]
 
 # Віды, якія eBird цяпер лічыць падвідамі: назва ў data.js -> назва ў eBird.
 EBIRD_NAMES = {
@@ -25,6 +26,15 @@ BRITISH_NAMES = {
     "Anas crecca": "Eurasian Teal",
     "Motacilla alba": "White Wagtail",
     "Acanthis hornemanni": "Arctic Redpoll",
+}
+
+# Украінскія назвы, якіх няма ў eBird або якія там запісаны як падвід (паводле ўкраінскай Вікіпедыі).
+UKRAINIAN_NAMES = {
+    "Cygnus columbianus bewickii": "Лебідь малий",
+    "Falco peregrinoides": "Сапсан рудоголовий",
+    "Tringa semipalmata": "Коловодник американський",
+    "Oenanthe lugens": "Кам'янка чорноспинна",
+    "Acanthis hornemanni": "Чечітка біла",
 }
 
 
@@ -60,10 +70,10 @@ def bird_page(template, bird, relatives):
             '                <h2 id="relatives-title">Птушкі таго ж роду</h2>\n'
             f"                <ul>\n{items}\n                </ul>\n            </nav>"
         )
-    other_names = ", ".join(bird[key] for key in ("la", "en", "pl", "pt", "ru") if bird[key])
+    other_names = ", ".join(bird[key] for key in ("la", "en", "uk", "pl", "pt", "ru") if bird[key])
     return template.substitute(
         title=escape(f"{bird['be']} ({bird['la']}) — Птушыны слоўнік"),
-        description=escape(f"{bird['be']}: {other_names}. Назвы птушкі на шасці мовах, фота і голас."),
+        description=escape(f"{bird['be']}: {other_names}. Назвы птушкі на сямі мовах, фота і голас."),
         url=SITE + page_path(bird),
         name=escape(bird["be"]),
         names="\n".join(rows),
@@ -102,6 +112,8 @@ def main():
     # Код eBird -> брытанская назва, толькі дзе яна адрозніваецца ад амерыканскай у ebird.js.
     # Крыніца: api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&locale=en_UK
     british = json.loads((ROOT / "tools/british_names.json").read_text(encoding="utf-8"))
+    # Лацінская назва -> украінская. Крыніца: той жа адрас eBird з locale=uk
+    ukrainian = json.loads((ROOT / "tools/ukrainian_names.json").read_text(encoding="utf-8"))
     taxa = json.loads((ROOT / "tools/inat_taxa.json").read_text(encoding="utf-8"))
 
     birds = []
@@ -116,6 +128,7 @@ def main():
             "en": BRITISH_NAMES.get(latin) or british.get(code, american),
             "pt": portuguese.get(key, {}).get("comName"),
             "pl": polish.get(key, {}).get("comName"),
+            "uk": UKRAINIAN_NAMES.get(latin) or ukrainian.get(latin),
             "ru": row["Руская назва"],
             "ebird": code,
             "inat": str(taxa[latin]) if latin in taxa else None,
