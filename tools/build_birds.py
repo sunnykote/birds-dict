@@ -1,12 +1,17 @@
-"""Збірае лёгкі birds.js для сайта з data.js, даведнікаў eBird і ID iNaturalist.
+"""Збірае birds.js, старонкі птушак (birds/) і sitemap.xml з data.js, даведнікаў eBird і ID iNaturalist.
 
 Запуск з любой папкі:  python3 tools/build_birds.py
-Запускайце пасля кожнай змены data.js, ebird*.js або inat_taxa.json.
+Запускайце пасля кожнай змены data.js, ebird*.js, inat_taxa.json або bird_page.html.
 """
 import json
+import shutil
+from html import escape
 from pathlib import Path
+from string import Template
 
 ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://european-birds.netlify.app"
+NAME_ROWS = [("la", "Лацінская"), ("en", "Англійская"), ("pt", "Партугальская"), ("pl", "Польская"), ("ru", "Руская")]
 
 # Віды, якія eBird цяпер лічыць падвідамі: назва ў data.js -> назва ў eBird.
 EBIRD_NAMES = {
@@ -33,6 +38,61 @@ def by_latin(name):
     for row in load_array(name):
         result.setdefault(row["sciName"], row)
     return result
+
+
+def page_path(bird):
+    """Адрас старонкі; такі ж будуе birdPage у script.js."""
+    return f"/birds/{bird['la'].lower().replace(' ', '-')}/"
+
+
+def bird_page(template, bird, relatives):
+    rows = []
+    for key, label in NAME_ROWS:
+        css = ' class="latin"' if key == "la" else ""
+        rows.append(f'                <dt>{label}</dt><dd{css} lang="{key}">{escape(bird[key] or "Няма дадзеных")}</dd>')
+    related = ""
+    if relatives:
+        items = "\n".join(
+            f'                    <li><a href="{page_path(other)}">{escape(other["be"])}</a></li>' for other in relatives
+        )
+        related = (
+            '            <nav class="relatives" aria-labelledby="relatives-title">\n'
+            '                <h2 id="relatives-title">Птушкі таго ж роду</h2>\n'
+            f"                <ul>\n{items}\n                </ul>\n            </nav>"
+        )
+    other_names = ", ".join(bird[key] for key in ("la", "en", "pl", "pt", "ru") if bird[key])
+    return template.substitute(
+        title=escape(f"{bird['be']} ({bird['la']}) — Птушыны слоўнік"),
+        description=escape(f"{bird['be']}: {other_names}. Назвы птушкі на шасці мовах, фота і голас."),
+        url=SITE + page_path(bird),
+        name=escape(bird["be"]),
+        names="\n".join(rows),
+        related=related,
+        data=json.dumps(bird, ensure_ascii=False).replace("<", "\\u003c"),
+    )
+
+
+def write_pages(birds):
+    paths = [page_path(bird) for bird in birds]
+    if len(set(paths)) != len(paths):
+        raise SystemExit("Дзве птушкі атрымалі аднолькавы адрас старонкі")
+    template = Template((ROOT / "tools/bird_page.html").read_text(encoding="utf-8"))
+    genera = {}
+    for bird in birds:
+        genera.setdefault(bird["la"].split()[0], []).append(bird)
+    shutil.rmtree(ROOT / "birds", ignore_errors=True)  # каб не заставаліся старонкі выдаленых птушак
+    for bird, path in zip(birds, paths):
+        relatives = [other for other in genera[bird["la"].split()[0]] if other is not bird]
+        folder = ROOT / path.strip("/")
+        folder.mkdir(parents=True)
+        (folder / "index.html").write_text(bird_page(template, bird, relatives), encoding="utf-8")
+    urls = "\n".join(f"  <url><loc>{SITE}{path}</loc></url>" for path in ["/", *paths])
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
+        encoding="utf-8",
+    )
+    print(f"birds/: {len(paths)} старонак, sitemap.xml: {len(paths) + 1} адрасоў")
 
 
 def main():
@@ -76,6 +136,7 @@ def main():
         encoding="utf-8",
     )
     print(f"birds.js: {len(birds)} птушак")
+    write_pages(birds)
 
 
 if __name__ == "__main__":
