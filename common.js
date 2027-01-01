@@ -67,30 +67,43 @@ function createMedia(bird, isVisible) {
     let currentPhoto = null;
     let photoState = "idle";
 
+    // Лоадар круціцца, пакуль чакаем і адказ iNaturalist, і сам файл фота.
+    function setLoading(isLoading) {
+        frame.classList.toggle("is-loading", isLoading);
+    }
+
     function showPhoto() {
         currentPhoto = pickRandom(photos, currentPhoto);
+        setLoading(true);
         image.src = currentPhoto.url;
-        image.hidden = false;
-        status.hidden = true;
-        showCredit(photoCredit, currentPhoto);
     }
 
     function photoFailed(message) {
+        setLoading(false);
         image.hidden = true;
         status.hidden = false;
         status.textContent = message;
         photoCredit.replaceChildren();
     }
 
+    image.addEventListener("load", () => {
+        setLoading(false);
+        image.hidden = false;
+        status.hidden = true;
+        showCredit(photoCredit, currentPhoto);
+    });
     image.addEventListener("error", () => photoFailed("Не ўдалося загрузіць фота"));
 
     async function loadPhoto() {
         if (photoState !== "idle") return;
         photoState = "loading";
+        status.textContent = "Фота загружаецца…";
+        setLoading(true);
         try {
             const items = await loadMedia(bird, "photo", { isWanted: isVisible });
             if (items === null) {
                 photoState = "idle";
+                setLoading(false);
                 // Картка магла вярнуцца на экран, пакуль запыт адмяняўся.
                 if (isVisible()) loadPhoto();
                 return;

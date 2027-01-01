@@ -263,6 +263,8 @@ function loadImage(url, alt) {
 
 async function addHolidayPhoto(box, credit, bird, fixedPhoto) {
     credit.textContent = "Фота загружаецца…";
+    const loader = element("div", "holiday-loader is-loading");
+    box.prepend(loader);
     try {
         let photos = fixedPhoto ? [fixedPhoto] : await loadMedia(bird, "photo", { urgent: true });
         if (photos.length === 0) {
@@ -287,6 +289,8 @@ async function addHolidayPhoto(box, credit, bird, fixedPhoto) {
         retry.type = "button";
         retry.addEventListener("click", () => addHolidayPhoto(box, credit, bird, fixedPhoto));
         credit.replaceChildren(retry);
+    } finally {
+        loader.remove();
     }
 }
 
