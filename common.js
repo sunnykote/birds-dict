@@ -53,9 +53,10 @@ function loadImage(url, alt) {
 
 // Загружае выпадковае фота. Калі яно не адкрылася, пасля паўзы спрабуе іншае (ці тое самае, калі яно адно).
 async function loadAnyPhoto(photos, current, alt) {
+    await heartsReady; // hearts.js
     let previous = current;
     for (let attempt = 0; ; attempt += 1) {
-        const photo = pickRandom(photos, previous);
+        const photo = pickPhoto(photos, previous);
         try {
             return { photo, image: await loadImage(photo.url, alt) };
         } catch (error) {
@@ -74,7 +75,8 @@ function createMedia(bird, isVisible) {
     let image = element("img");
     image.alt = bird.be;
     image.hidden = true;
-    frame.append(status, image);
+    const heart = createHeartButton(bird); // hearts.js
+    frame.append(status, image, heart.button);
     const photoCredit = element("p", "credit");
 
     const actions = element("div", "bird-actions");
@@ -107,6 +109,7 @@ function createMedia(bird, isVisible) {
             image = loaded.image;
             status.hidden = true;
             showCredit(photoCredit, currentPhoto);
+            heart.show(currentPhoto);
             nextPhoto.disabled = photos.length < 2;
             setLoading(false);
         } catch (error) {
@@ -120,6 +123,7 @@ function createMedia(bird, isVisible) {
         image.hidden = true;
         status.hidden = false;
         status.textContent = message;
+        heart.show(null);
         photoCredit.replaceChildren();
     }
 

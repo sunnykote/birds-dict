@@ -1,0 +1,8 @@
+{
+  "name": "birds-dict",
+  "private": true,
+  "description": "Залежнасці функцый Netlify. Сам сайт зборкі не патрабуе.",
+  "dependencies": {
+    "@netlify/blobs": "11.1.15"
+  }
+}
