@@ -65,8 +65,9 @@ function queuedFetch(url, { urgent = false, isWanted = () => true } = {}) {
     });
 }
 
-function photoUrl(bird, onlyAlive) {
-    const alive = onlyAlive ? "&term_id=17&term_value_id=18" : "";
+function photoUrl(bird) {
+    // Толькі назіранні з пазнакай «жывая» (17 — Alive or Dead, 18 — Alive).
+    const alive = "&term_id=17&term_value_id=18";
     // sounds=false: да запісаў голасу часта дадаюць спектраграму замест фота птушкі.
     return `${INAT_API}?taxon_id=${bird.inat}&quality_grade=research&sounds=false` +
         `&photo_license=${LICENSES.join(",")}${alive}&order_by=votes&per_page=30` +
@@ -107,18 +108,13 @@ async function fetchMedia(bird, kind, options) {
     if (mediaCache.has(cacheKey)) return mediaCache.get(cacheKey);
     if (!bird.inat) return [];
 
-    let items = [];
-    const urls = kind === "photo" ? [photoUrl(bird, true), photoUrl(bird, false)] : [soundUrl(bird)];
-    for (const url of urls) {
-        const data = await queuedFetch(url, options);
-        if (data === null) return null;
-        items = kind === "photo"
-            // Першае фота звычайна найлепшае, далей часта ідуць крылы, хвост ці краявід.
-            // Анімацыі (GIF) прапускаем: яны важаць да дзясяткаў мегабайт.
-            ? collect(data, "photos", "url", 1).filter(p => /\.(jpe?g|png|webp)$/i.test(p.url)).map(p => ({ ...p, url: p.url.replace("/square.", "/medium.") }))
-            : collect(data, "sounds", "file_url");
-        if (items.length > 0) break;
-    }
+    const data = await queuedFetch(kind === "photo" ? photoUrl(bird) : soundUrl(bird), options);
+    if (data === null) return null;
+    const items = kind === "photo"
+        // Першае фота звычайна найлепшае, далей часта ідуць крылы, хвост ці краявід.
+        // Анімацыі (GIF) прапускаем: яны важаць да дзясяткаў мегабайт.
+        ? collect(data, "photos", "url", 1).filter(p => /\.(jpe?g|png|webp)$/i.test(p.url)).map(p => ({ ...p, url: p.url.replace("/square.", "/medium.") }))
+        : collect(data, "sounds", "file_url");
     mediaCache.set(cacheKey, items);
     return items;
 }
