@@ -51,8 +51,25 @@ function searchText(text) {
     return text.toLowerCase().replace(/[’ʼ‘`]/g, "'");
 }
 
+// Пры кожным адкрыцці птушкі ідуць у новым выпадковым парадку. Пасля кнопкі «Назад»
+// парадак застаецца ранейшым, каб не згубіць месца ў спісе.
+function shuffledBirds() {
+    const [navigation] = performance.getEntriesByType("navigation");
+    const saved = JSON.parse(sessionStorage.getItem("bird_order") || "[]");
+    if (navigation && navigation.type === "back_forward" && saved.length === birds.length) {
+        return saved.map(index => birds[index]);
+    }
+    const order = birds.map((bird, index) => index);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+    }
+    sessionStorage.setItem("bird_order", JSON.stringify(order));
+    return order.map(index => birds[index]);
+}
+
 // Карткі ствараюцца адзін раз, пошук толькі хавае лішнія.
-const entries = birds.map(bird => ({
+const entries = shuffledBirds().map(bird => ({
     card: createCard(bird),
     text: searchText(["be", "la", "en", "us", "pt", "pl", "uk", "ru"].map(key => bird[key] || "").join("\n"))
 }));
