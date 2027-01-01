@@ -1,3 +1,5 @@
+import { pickPhotos } from "../hearts/hearts.mjs";
+
 // Логіка бота без прывязкі да Netlify: пошук птушкі, картка, кнопкі.
 export const SITE = "https://european-birds.netlify.app";
 
@@ -11,6 +13,7 @@ const NAME_ROWS = [
 const BOT_NAME = "phalacrocorax_bot";
 const MAX_CHOICES = 10;
 const PHOTO_ATTEMPTS = 3;
+const HEARTS_TIMEOUT_MS = 1500;
 const HELP = "Напішы назву птушкі па-беларуску, па-ўкраінску, па-польску, па-руску, па-англійску, " +
     "па-партугальску ці на латыні, і я прынясу картку.\n\nПаспрабуй: сарока, бусел, magpie\n" +
     "Ці атрымай выпадковую птушку: /random";
@@ -113,15 +116,21 @@ function caption(bird, photo, noPhotoText) {
     return lines.join("\n");
 }
 
-// photoIndex патрэбны, каб наступнае фота не паўтарыла гэтае.
-function keyboard(bird, photoIndex, hasOtherPhotos) {
-    const actions = [{ text: "▶ Паслухаць", callback_data: `s:${slug(bird)}` }];
-    if (hasOtherPhotos) actions.unshift({ text: "🔄 Іншае фота", callback_data: `p:${slug(bird)}:${photoIndex}` });
-    const links = [{ text: "Старонка птушкі ↗", url: `${SITE}/birds/${slug(bird)}/` }];
+// Кнопка пад карткай агульная для ўсёй групы, таму паказвае колькасць, а не чыё сэрцайка.
+function heartText(count) {
+    return count > 0 ? `❤️ ${count}` : "🤍";
+}
+
+// photo патрэбна, каб наступнае фота не паўтарыла гэтае і каб ведаць, каму сэрцайка.
+function keyboard(bird, photo, hasOtherPhotos) {
+    const rows = [[], [{ text: "▶ Паслухаць", callback_data: `s:${slug(bird)}` }]];
+    if (photo?.id) rows[0].push({ text: heartText(photo.hearts), callback_data: `h:${photo.id}` });
+    if (hasOtherPhotos) rows[0].push({ text: "🔄 Іншае фота", callback_data: `p:${slug(bird)}:${photo.index}` });
     if (bird.ebird) {
-        links.push({ text: "eBird ↗", url: `https://media.ebird.org/catalog?birdOnly=true&taxonCode=${bird.ebird}` });
+        rows[1].push({ text: "eBird ↗", url: `https://media.ebird.org/catalog?birdOnly=true&taxonCode=${bird.ebird}` });
     }
-    return { inline_keyboard: [actions, links] };
+    rows.push([{ text: "Старонка птушкі ↗", url: `${SITE}/birds/${slug(bird)}/` }]);
+    return { inline_keyboard: rows.filter(row => row.length > 0) }; // не больш за дзве ў радку: на тэлефоне цесна
 }
 
 // Тыя ж правілы, што ў media.js на сайце: адкрытыя ліцэнзіі, толькі жывыя птушкі,
@@ -171,17 +180,32 @@ function place({ reply_parameters, ...target }) {
     return target;
 }
 
-export function createBot({ birds, telegram }) {
+export function createBot({ birds, telegram, hearts }) {
     const findBird = name => birds.find(bird => slug(bird) === name);
+
+    // Без сэрцайкаў бот таксама працуе, таму доўга іх не чакаем.
+    function heartCounts() {
+        return Promise.race([
+            hearts.count().catch(error => {
+                console.error(error.message);
+                return {};
+            }),
+            new Promise(resolve => setTimeout(resolve, HEARTS_TIMEOUT_MS, {}))
+        ]);
+    }
 
     // Вяртае "sent", "none" (фота няма) ці "failed".
     // Спрабуе некалькі фота: Тэлеграм сам спампоўвае файл і часам не можа.
     async function withPhoto(bird, skipIndex, send) {
-        const photos = (await loadMedia(bird, "photo")).map((photo, index) => ({ ...photo, index }));
-        const candidates = shuffled(photos.filter(photo => photo.index !== skipIndex)).slice(0, PHOTO_ATTEMPTS);
+        const [items, counts] = await Promise.all([loadMedia(bird, "photo"), heartCounts()]);
+        const photos = items.map((photo, index) => {
+            const id = photo.url.match(/\/photos\/(\d+)\//)?.[1];
+            return { ...photo, index, id, hearts: counts[id] || 0 };
+        });
+        const candidates = pickPhotos(photos.filter(photo => photo.index !== skipIndex), counts, PHOTO_ATTEMPTS);
         for (const photo of candidates) {
             try {
-                await send(photo, keyboard(bird, photo.index, photos.length > 1));
+                await send(photo, keyboard(bird, photo, photos.length > 1));
                 return "sent";
             } catch (error) {
                 console.error(error.message);
@@ -259,10 +283,38 @@ export function createBot({ birds, telegram }) {
         });
     }
 
-    async function handleButton({ id, data = "", message }) {
+    async function handleHeart(photoId, { from, message }, answer) {
+        let vote;
+        try {
+            vote = await hearts.toggle(photoId, from.id);
+        } catch (error) {
+            console.error(error.message);
+            await answer("Не ўдалося захаваць сэрцайка. Паспрабуй яшчэ раз.");
+            return;
+        }
+        await answer(vote.liked ? "Дзякуй! Гэта фота будзе паказвацца часцей" : "Сэрцайка прыбрана");
+        // Мяняем толькі сэрцайка, астатнія кнопкі пакідаем як ёсць
+        const rows = message?.reply_markup?.inline_keyboard;
+        if (!rows) return;
+        await telegram("editMessageReplyMarkup", {
+            chat_id: message.chat.id,
+            message_id: message.message_id,
+            reply_markup: {
+                inline_keyboard: rows.map(row => row.map(button =>
+                    button.callback_data === `h:${photoId}` ? { ...button, text: heartText(vote.count) } : button))
+            }
+        }).catch(error => console.error(error.message)); // напрыклад, лік на кнопцы ўжо такі
+    }
+
+    async function handleButton(query) {
+        const { id, data = "", message } = query;
         const [action, name, index] = data.split(":");
-        const bird = findBird(name);
         const answer = text => telegram("answerCallbackQuery", { callback_query_id: id, text }).catch(() => {});
+        if (action === "h") {
+            await handleHeart(name, query, answer);
+            return;
+        }
+        const bird = findBird(name);
         if (!bird || !message) {
             await answer("Гэтая кнопка ўжо не працуе. Напішы назву птушкі яшчэ раз.");
             return;

@@ -1,7 +1,9 @@
 // Тэлеграм-бот @phalacrocorax_bot. Токен ляжыць у наладах Netlify (TELEGRAM_BOT_TOKEN), не ў кодзе.
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import birds from "../bot/birds.mjs";
 import { COMMANDS, SITE, createBot, createTelegram } from "../bot/bot.mjs";
+import { countHearts, toggleVote } from "../hearts/hearts.mjs";
+import { heartStore } from "../hearts/store.mjs";
 
 // Netlify чытае config без запуску кода, таму адрас тут тэкстам, не зменнай.
 export const config = { path: "/telegram-bot" };
@@ -15,6 +17,19 @@ function isFromTelegram(request, token) {
     const expected = Buffer.from(webhookSecret(token));
     const received = Buffer.from(request.headers.get("x-telegram-bot-api-secret-token") || "");
     return received.length === expected.length && timingSafeEqual(received, expected);
+}
+
+// Нумар карыстальніка Тэлеграма не захоўваем, толькі яго адбітак: аднавіць нумар без токена нельга.
+function voterId(token, userId) {
+    return `tg-${createHmac("sha256", token).update(`voter:${userId}`).digest("hex").slice(0, 40)}`;
+}
+
+function createHearts(token, context) {
+    const store = heartStore(context);
+    return {
+        count: () => countHearts(store),
+        toggle: (photo, userId) => toggleVote(store, { photo, voter: voterId(token, userId) })
+    };
 }
 
 export default async function handler(request, context) {
@@ -46,7 +61,8 @@ export default async function handler(request, context) {
     if (!isFromTelegram(request, token)) return new Response(null, { status: 401 });
 
     try {
-        await createBot({ birds, telegram }).handleUpdate(await request.json());
+        const hearts = createHearts(token, context);
+        await createBot({ birds, telegram, hearts }).handleUpdate(await request.json());
     } catch (error) {
         console.error(error.message);
     }
