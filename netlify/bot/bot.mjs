@@ -8,14 +8,18 @@ const NAME_ROWS = [
     ["la", "Лацінская"], ["en", "Англійская"], ["pt", "Партугальская"],
     ["uk", "Украінская"], ["pl", "Польская"], ["ru", "Руская"]
 ];
+const BOT_NAME = "phalacrocorax_bot";
 const MAX_CHOICES = 10;
 const PHOTO_ATTEMPTS = 3;
 const HELP = "Напішы назву птушкі па-беларуску, па-ўкраінску, па-польску, па-руску, па-англійску, " +
     "па-партугальску ці на латыні, і я прынясу картку.\n\nПаспрабуй: сарока, бусел, magpie\n" +
     "Ці атрымай выпадковую птушку: /random";
 
+const GROUP_HELP = "У групе я адказваю на каманды:\n/bird сарока — картка птушкі\n/random — выпадковая птушка";
+
 // Меню каманд у Тэлеграме
 export const COMMANDS = [
+    { command: "bird", description: "Знайсці птушку: /bird сарока" },
     { command: "random", description: "Выпадковая птушка" },
     { command: "help", description: "Як карыстацца ботам" }
 ];
@@ -154,6 +158,19 @@ function shuffled(items) {
     return result;
 }
 
+// Куды адказваць: чат і, калі група падзелена на тэмы, патрэбная тэма.
+function targetOf(message) {
+    return {
+        chat_id: message.chat.id,
+        ...(message.is_topic_message && { message_thread_id: message.message_thread_id })
+    };
+}
+
+// Тое самае без адказу на паведамленне: sendChatAction яго не прымае.
+function place({ reply_parameters, ...target }) {
+    return target;
+}
+
 export function createBot({ birds, telegram }) {
     const findBird = name => birds.find(bird => slug(bird) === name);
 
@@ -173,10 +190,10 @@ export function createBot({ birds, telegram }) {
         return photos.length === 0 ? "none" : "failed";
     }
 
-    async function sendCard(chatId, bird) {
-        await telegram("sendChatAction", { chat_id: chatId, action: "upload_photo" }).catch(() => {});
+    async function sendCard(target, bird) {
+        await telegram("sendChatAction", { ...place(target), action: "upload_photo" }).catch(() => {});
         const result = await withPhoto(bird, null, (photo, markup) => telegram("sendPhoto", {
-            chat_id: chatId,
+            ...target,
             photo: photo.url,
             caption: caption(bird, photo),
             parse_mode: "HTML",
@@ -185,31 +202,22 @@ export function createBot({ birds, telegram }) {
         if (result === "sent") return;
         // Без фота картка ўсё роўна карысная
         await telegram("sendMessage", {
-            chat_id: chatId,
+            ...target,
             text: caption(bird, null, result === "none" ? "Фота няма" : "Не ўдалося загрузіць фота"),
             parse_mode: "HTML",
             reply_markup: keyboard(bird, null, false)
         });
     }
 
-    async function answerText(chatId, text) {
-        const say = (message, markup) => telegram("sendMessage", { chat_id: chatId, text: message, reply_markup: markup });
-        const command = text?.match(/^\/\w+/)?.[0];
-        if (command === "/random") {
-            await sendCard(chatId, birds[Math.floor(Math.random() * birds.length)]);
-            return;
-        }
-        if (!text || text.startsWith("/")) {
-            await say(command === "/start" ? `Прывітанне! Я ведаю ${birds.length} птушак Еўропы.\n\n${HELP}` : HELP);
-            return;
-        }
+    async function answerSearch(target, text) {
+        const say = (message, markup) => telegram("sendMessage", { ...target, text: message, reply_markup: markup });
         const found = search(birds, text.slice(0, 100));
         if (found.birds.length === 0) {
             await say("Такой птушкі не знайшлося. Правер назву ці паспрабуй іншую мову.");
             return;
         }
         if (found.birds.length === 1 && !found.isGuess) {
-            await sendCard(chatId, found.birds[0]);
+            await sendCard(target, found.birds[0]);
             return;
         }
         const shown = found.birds.slice(0, MAX_CHOICES);
@@ -220,11 +228,11 @@ export function createBot({ birds, telegram }) {
         });
     }
 
-    async function sendSound(chatId, bird) {
-        await telegram("sendChatAction", { chat_id: chatId, action: "upload_voice" }).catch(() => {});
+    async function sendSound(target, bird) {
+        await telegram("sendChatAction", { ...place(target), action: "upload_voice" }).catch(() => {});
         const sounds = shuffled(await loadMedia(bird, "sound"));
         if (sounds.length === 0) {
-            await telegram("sendMessage", { chat_id: chatId, text: `${beName(bird)}: запісаў голасу няма` });
+            await telegram("sendMessage", { ...target, text: `${beName(bird)}: запісаў голасу няма` });
             return;
         }
         // Тэлеграм прайгравае толькі mp3 і m4a
@@ -232,7 +240,7 @@ export function createBot({ birds, telegram }) {
         for (const sound of playable) {
             try {
                 await telegram("sendAudio", {
-                    chat_id: chatId,
+                    ...target,
                     audio: sound.url,
                     title: beName(bird),
                     performer: bird.la,
@@ -245,7 +253,7 @@ export function createBot({ birds, telegram }) {
             }
         }
         await telegram("sendMessage", {
-            chat_id: chatId,
+            ...target,
             text: `${escapeHtml(beName(bird))}: паслухаць можна тут — ${credit(sounds[0])}`,
             parse_mode: "HTML"
         });
@@ -259,19 +267,19 @@ export function createBot({ birds, telegram }) {
             await answer("Гэтая кнопка ўжо не працуе. Напішы назву птушкі яшчэ раз.");
             return;
         }
-        const chatId = message.chat.id;
+        const target = targetOf(message);
         if (action === "b") {
             await answer();
-            await sendCard(chatId, bird);
+            await sendCard(target, bird);
         } else if (action === "s") {
             await answer("Шукаю запіс…");
-            await sendSound(chatId, bird).catch(async error => {
+            await sendSound(target, bird).catch(async error => {
                 console.error(error.message);
-                await telegram("sendMessage", { chat_id: chatId, text: "Не ўдалося загрузіць голас. Паспрабуй яшчэ раз." });
+                await telegram("sendMessage", { ...target, text: "Не ўдалося загрузіць голас. Паспрабуй яшчэ раз." });
             });
         } else if (action === "p") {
             const result = await withPhoto(bird, Number(index), (photo, markup) => telegram("editMessageMedia", {
-                chat_id: chatId,
+                chat_id: message.chat.id,
                 message_id: message.message_id,
                 media: { type: "photo", media: photo.url, caption: caption(bird, photo), parse_mode: "HTML" },
                 reply_markup: markup
@@ -282,11 +290,33 @@ export function createBot({ birds, telegram }) {
         }
     }
 
+    async function handleMessage(message) {
+        const isPrivate = message.chat.type === "private";
+        const text = message.text?.trim() || "";
+        const [, rawCommand, address, query] = text.match(/^\/(\w+)(?:@(\w+))?(?:\s+([\s\S]*))?$/) || [];
+        const command = rawCommand?.toLowerCase(); // тэлефон можа напісаць /Bird
+        // У групе адказваем толькі на свае каманды і не ўмешваемся ў размову
+        if (address && address.toLowerCase() !== BOT_NAME) return;
+        if (!isPrivate && !["bird", "random", "help", "start"].includes(command)) return;
+
+        const target = targetOf(message);
+        if (!isPrivate) {
+            target.reply_parameters = { message_id: message.message_id, allow_sending_without_reply: true };
+        }
+        const say = reply => telegram("sendMessage", { ...target, text: reply });
+
+        if (command === "random") await sendCard(target, birds[Math.floor(Math.random() * birds.length)]);
+        else if (command === "bird" && query) await answerSearch(target, query);
+        else if (command === "bird") await say("Напішы назву пасля каманды, напрыклад: /bird сарока");
+        else if (!isPrivate) await say(GROUP_HELP);
+        else if (command === "start") await say(`Прывітанне! Я ведаю ${birds.length} птушак Еўропы.\n\n${HELP}`);
+        else if (!text || text.startsWith("/")) await say(HELP);
+        else await answerSearch(target, text);
+    }
+
     async function handleUpdate(update) {
         if (update.callback_query) await handleButton(update.callback_query);
-        else if (update.message?.chat.type === "private") {
-            await answerText(update.message.chat.id, update.message.text?.trim());
-        }
+        else if (update.message) await handleMessage(update.message);
     }
 
     return { handleUpdate };
