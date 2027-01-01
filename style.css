@@ -522,8 +522,13 @@ footer,
     cursor: pointer;
 }
 
-.bird-actions button:hover {
+.bird-actions button:hover:enabled {
     background: #e8f0f7;
+}
+
+.bird-actions button:disabled {
+    opacity: 0.55;
+    cursor: default;
 }
 
 #all-birds {

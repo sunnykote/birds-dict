@@ -39,12 +39,39 @@ function showCredit(node, item) {
     node.replaceChildren(externalLink(item.page, item.attribution));
 }
 
+const PHOTO_RETRY_DELAYS_MS = [500, 1500, 3000]; // паўторы, калі файл фота не адкрыўся
+
+function loadImage(url, alt) {
+    return new Promise((resolve, reject) => {
+        const image = element("img");
+        image.alt = alt;
+        image.addEventListener("load", () => resolve(image));
+        image.addEventListener("error", () => reject(new Error(`Фота не адкрылася: ${url}`)));
+        image.src = url;
+    });
+}
+
+// Загружае выпадковае фота. Калі яно не адкрылася, пасля паўзы спрабуе іншае (ці тое самае, калі яно адно).
+async function loadAnyPhoto(photos, current, alt) {
+    let previous = current;
+    for (let attempt = 0; ; attempt += 1) {
+        const photo = pickRandom(photos, previous);
+        try {
+            return { photo, image: await loadImage(photo.url, alt) };
+        } catch (error) {
+            if (attempt === PHOTO_RETRY_DELAYS_MS.length) throw error;
+            previous = photo;
+            await new Promise(resolve => setTimeout(resolve, PHOTO_RETRY_DELAYS_MS[attempt]));
+        }
+    }
+}
+
 // Фота, голас і кнопкі птушкі: для карткі ў слоўніку і для асобнай старонкі.
 // isVisible кажа, ці яшчэ патрэбна фота: запыты для схаваных картак адмяняюцца.
 function createMedia(bird, isVisible) {
     const frame = element("div", "bird-photo");
     const status = element("span", "bird-status", "Фота загружаецца…");
-    const image = element("img");
+    let image = element("img");
     image.alt = bird.be;
     image.hidden = true;
     frame.append(status, image);
@@ -53,7 +80,6 @@ function createMedia(bird, isVisible) {
     const actions = element("div", "bird-actions");
     const nextPhoto = element("button", "", "🔄 Іншае фота");
     nextPhoto.type = "button";
-    nextPhoto.hidden = true;
     const listen = element("button", "", "▶ Паслухаць");
     listen.type = "button";
     actions.append(nextPhoto, listen);
@@ -72,10 +98,21 @@ function createMedia(bird, isVisible) {
         frame.classList.toggle("is-loading", isLoading);
     }
 
-    function showPhoto() {
-        currentPhoto = pickRandom(photos, currentPhoto);
+    async function showPhoto() {
         setLoading(true);
-        image.src = currentPhoto.url;
+        try {
+            const loaded = await loadAnyPhoto(photos, currentPhoto, bird.be);
+            currentPhoto = loaded.photo;
+            image.replaceWith(loaded.image);
+            image = loaded.image;
+            status.hidden = true;
+            showCredit(photoCredit, currentPhoto);
+            nextPhoto.disabled = photos.length < 2;
+            setLoading(false);
+        } catch (error) {
+            nextPhoto.disabled = false; // кнопкай можна паспрабаваць яшчэ раз
+            photoFailed("Не ўдалося загрузіць фота");
+        }
     }
 
     function photoFailed(message) {
@@ -85,14 +122,6 @@ function createMedia(bird, isVisible) {
         status.textContent = message;
         photoCredit.replaceChildren();
     }
-
-    image.addEventListener("load", () => {
-        setLoading(false);
-        image.hidden = false;
-        status.hidden = true;
-        showCredit(photoCredit, currentPhoto);
-    });
-    image.addEventListener("error", () => photoFailed("Не ўдалося загрузіць фота"));
 
     async function loadPhoto() {
         if (photoState !== "idle") return;
@@ -111,11 +140,11 @@ function createMedia(bird, isVisible) {
             photoState = "done";
             photos = items;
             if (photos.length === 0) {
+                nextPhoto.disabled = true;
                 photoFailed("Фота няма");
                 return;
             }
-            nextPhoto.hidden = photos.length < 2;
-            showPhoto();
+            await showPhoto();
         } catch (error) {
             photoState = "idle"; // паспрабуем зноў, калі картка вернецца на экран
             photoFailed("Не ўдалося загрузіць фота");
@@ -123,6 +152,11 @@ function createMedia(bird, isVisible) {
     }
 
     nextPhoto.addEventListener("click", () => {
+        if (frame.classList.contains("is-loading")) return; // фота ўжо загружаецца
+        if (photos.length === 0) {
+            loadPhoto();
+            return;
+        }
         track("bird_photo_next", { bird_name: birdName(bird) });
         showPhoto();
     });
