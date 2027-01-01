@@ -118,7 +118,14 @@ footer,
     font-size: 14px;
 }
 
-.holiday-card img + .holiday-text {
+.holiday-loader {
+    width: 150px;
+    flex-shrink: 0;
+    background: #17324a;
+}
+
+.holiday-card img + .holiday-text,
+.holiday-loader + .holiday-text {
     padding-left: 0;
 }
 
@@ -451,6 +458,11 @@ footer,
     contain: none; /* вышыня паводле прапорцый фота */
 }
 
+#day-dialog .holiday-loader {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+}
+
 /* Вертыкальнае фота: вышэйшая рамка, каб птушка была відаць цалкам */
 .holiday-card .fixed-photo {
     object-fit: cover;
@@ -549,6 +561,49 @@ footer,
 
 .bird-status {
     color: #4b5563;
+}
+
+/* Лоадар фота — сарока, якая скача: у картках, на старонцы птушкі і ў святах */
+.is-loading {
+    position: relative;
+}
+
+.is-loading::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 36px);
+    left: calc(50% - 36px);
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: url("magpie.svg") center / 50px no-repeat rgb(255 255 255 / 85%);
+    animation: magpie-hop 0.9s ease-in-out infinite;
+}
+
+.bird-photo.is-loading img {
+    opacity: 0.45;
+}
+
+/* Тэкст застаецца для праграм чытання з экрана, а відаць толькі лоадар */
+.bird-photo.is-loading .bird-status {
+    opacity: 0;
+}
+
+@keyframes magpie-hop {
+    0%, 100% { transform: translateY(6px) rotate(0deg); }
+    30% { transform: translateY(-10px) rotate(-8deg); }
+    60% { transform: translateY(6px) rotate(0deg); }
+    80% { transform: translateY(6px) rotate(7deg); }
+}
+
+@keyframes magpie-fade {
+    50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-loading::after {
+        animation: magpie-fade 2s ease-in-out infinite;
+    }
 }
 
 .credit {
