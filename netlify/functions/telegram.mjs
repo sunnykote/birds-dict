@@ -3,8 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import birds from "../bot/birds.mjs";
 import { COMMANDS, SITE, createBot, createTelegram } from "../bot/bot.mjs";
 import { countHearts, toggleVote } from "../hearts/hearts.mjs";
-import { heartStore, quizStore } from "../hearts/store.mjs";
-import { createQuizzes } from "../quiz/quiz.mjs";
+import { heartStore } from "../hearts/store.mjs";
 
 // Netlify чытае config без запуску кода, таму адрас тут тэкстам, не зменнай.
 export const config = { path: "/telegram-bot" };
@@ -63,8 +62,7 @@ export default async function handler(request, context) {
 
     try {
         const hearts = createHearts(token, context);
-        const quizzes = createQuizzes(quizStore(context), userId => voterId(token, userId));
-        await createBot({ birds, telegram, hearts, quizzes }).handleUpdate(await request.json());
+        await createBot({ birds, telegram, hearts }).handleUpdate(await request.json());
     } catch (error) {
         console.error(error.message);
     }

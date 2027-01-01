@@ -183,7 +183,7 @@ function place({ reply_parameters, ...target }) {
     return target;
 }
 
-export function createBot({ birds, telegram, hearts, quizzes }) {
+export function createBot({ birds, telegram, hearts }) {
     const findBird = name => birds.find(bird => slug(bird) === name);
 
     // Без сэрцайкаў бот таксама працуе, таму доўга іх не чакаем.
@@ -291,7 +291,8 @@ export function createBot({ birds, telegram, hearts, quizzes }) {
         });
     }
 
-    async function startQuiz(target, isPrivate) {
+    // Убудаваная віктарына Тэлеграма: адказвае кожны, а падлік галасоў вядзе сам Тэлеграм.
+    async function startQuiz(target) {
         await telegram("sendChatAction", { ...place(target), action: "upload_photo" }).catch(() => {});
         for (let attempt = 0; attempt < QUIZ_ATTEMPTS; attempt += 1) {
             const answer = birds[Math.floor(Math.random() * birds.length)];
@@ -300,21 +301,21 @@ export function createBot({ birds, telegram, hearts, quizzes }) {
                 const [photo] = pickPhotos(photos, counts, 1);
                 if (!photo) continue;
                 const options = quizOptions(birds, answer);
-                const id = crypto.randomUUID();
-                // Спачатку захоўваем: адказаць могуць адразу, як толькі пытанне з'явіцца
-                await quizzes.save(id, { answer: slug(answer), options: options.map(slug), photo });
-                await telegram("sendPhoto", {
+                await telegram("sendPoll", {
                     ...target,
-                    photo: photo.url,
-                    // Без спасылкі на назіранне: там напісана, што гэта за птушка
-                    caption: `<b>Што гэта за птушка?</b>\n\nФота: ${escapeHtml(photo.attribution)}`,
-                    parse_mode: "HTML",
-                    reply_markup: {
-                        inline_keyboard: [
-                            ...options.map((bird, index) => [{ text: beName(bird), callback_data: `q:${id}:${index}` }]),
-                            [{ text: isPrivate ? "🤷 Не ведаю" : "🏳️ Здаёмся", callback_data: `q:${id}:x` }]
-                        ]
-                    }
+                    type: "quiz",
+                    is_anonymous: false,
+                    question: "Што гэта за птушка?",
+                    options: options.map(bird => ({ text: beName(bird) })),
+                    correct_option_ids: [options.indexOf(answer)],
+                    media: { type: "photo", media: photo.url },
+                    // Без спасылкі на назіранне: там напісана, што гэта за птушка. Яна ў тлумачэнні.
+                    description: `Фота: ${photo.attribution}`,
+                    explanation: `Гэта <b>${escapeHtml(beName(answer))}</b> (<i>${escapeHtml(answer.la)}</i>)\n` +
+                        `<a href="${SITE}/birds/${slug(answer)}/">Старонка птушкі</a> · ` +
+                        `<a href="${escapeHtml(photo.page)}">Крыніца фота</a>`,
+                    explanation_parse_mode: "HTML",
+                    reply_markup: { inline_keyboard: [[{ text: "❓ Яшчэ пытанне", callback_data: "n" }]] }
                 });
                 return;
             } catch (error) {
@@ -324,66 +325,28 @@ export function createBot({ birds, telegram, hearts, quizzes }) {
         await telegram("sendMessage", { ...target, text: "Не ўдалося падрыхтаваць пытанне. Паспрабуй яшчэ раз." });
     }
 
-    async function answerQuiz(id, choice, { from, message }, answer) {
-        const question = await quizzes.load(id);
-        if (!question || !message) {
-            await answer("Гэтае пытанне ўжо закрыта");
+    // Спачатку прыбіраем кнопку: калі яе націснулі адразу некалькі чалавек, другому Тэлеграм
+    // адкажа «not modified», і пытанне прыйдзе толькі адно.
+    async function nextQuiz({ message }, answer) {
+        if (!message) {
+            await answer("Гэтая кнопка ўжо не працуе. Напішы /quiz");
             return;
         }
-        const isPrivate = message.chat.type === "private";
-        const bird = findBird(question.answer);
-        const isCorrect = question.options[choice] === question.answer;
-        const gaveUp = choice === "x";
-
-        if (!gaveUp && !await quizzes.attempt(id, from.id)) {
-            await answer("Твой адказ ужо прыняты, другой спробы няма");
-            return;
-        }
-        // У групе памылка аднаго не закрывае пытанне для астатніх
-        if (!isCorrect && !gaveUp && !isPrivate) {
-            await answer("Не, гэта іншая птушка");
-            return;
-        }
-        if (!await quizzes.close(id)) {
-            await answer("Гэтае пытанне ўжо закрыта");
-            return;
-        }
-        await answer(isCorrect ? "Правільна!" : undefined);
-
-        let result = gaveUp ? "Гэта:" : "❌ Не, гэта:";
-        if (isCorrect) result = isPrivate ? "✅ Правільна!" : `🏆 Правільна адказвае ${escapeHtml(from.first_name)}!`;
-        const text = `${result}\n\n${caption(bird, question.photo)}`;
-        const markup = keyboard(bird, question.photo, false);
-        markup.inline_keyboard.push([{ text: "❓ Яшчэ пытанне", callback_data: `n:${id}` }]);
         try {
-            await telegram("editMessageCaption", {
+            await telegram("editMessageReplyMarkup", {
                 chat_id: message.chat.id,
                 message_id: message.message_id,
-                caption: text,
-                parse_mode: "HTML",
-                reply_markup: markup
+                reply_markup: { inline_keyboard: [] }
             });
         } catch (error) {
-            console.error(error.message);
-            await telegram("sendMessage", { ...targetOf(message), text, parse_mode: "HTML", reply_markup: markup });
-        }
-        await quizzes.cleanUp(id).catch(error => console.error(error.message));
-    }
-
-    async function handleQuizButton(action, id, choice, query, answer) {
-        try {
-            if (action === "q") {
-                await answerQuiz(id, choice, query, answer);
-            } else if (query.message && await quizzes.next(id)) {
-                await answer();
-                await startQuiz(targetOf(query.message), query.message.chat.type === "private");
-            } else {
+            if (/not modified/i.test(error.message)) {
                 await answer("Наступнае пытанне ўжо ёсць ніжэй");
+                return;
             }
-        } catch (error) {
             console.error(error.message);
-            await answer("Нешта пайшло не так. Паспрабуй яшчэ раз.");
         }
+        await answer();
+        await startQuiz(targetOf(message));
     }
 
     async function handleHeart(photoId, { from, message }, answer) {
@@ -417,8 +380,8 @@ export function createBot({ birds, telegram, hearts, quizzes }) {
             await handleHeart(name, query, answer);
             return;
         }
-        if (action === "q" || action === "n") {
-            await handleQuizButton(action, name, index, query, answer);
+        if (action === "n") {
+            await nextQuiz(query, answer);
             return;
         }
         const bird = findBird(name);
@@ -465,7 +428,7 @@ export function createBot({ birds, telegram, hearts, quizzes }) {
         const say = reply => telegram("sendMessage", { ...target, text: reply });
 
         if (command === "random") await sendCard(target, birds[Math.floor(Math.random() * birds.length)]);
-        else if (command === "quiz") await startQuiz(target, isPrivate);
+        else if (command === "quiz") await startQuiz(target);
         else if (command === "bird" && query) await answerSearch(target, query);
         else if (command === "bird") await say("Напішы назву пасля каманды, напрыклад: /bird сарока");
         else if (!isPrivate) await say(GROUP_HELP);
