@@ -1,0 +1,281 @@
+// Логіка бота без прывязкі да Netlify: пошук птушкі, картка, кнопкі.
+export const SITE = "https://european-birds.netlify.app";
+
+const INAT_API = "https://api.inaturalist.org/v2/observations";
+const LICENSES = ["cc0", "cc-by", "cc-by-nc"];
+const NAME_FIELDS = ["be", "la", "en", "pt", "uk", "pl", "ru", "us", "old"]; // us і old толькі для пошуку
+const NAME_ROWS = [
+    ["la", "Лацінская"], ["en", "Англійская"], ["pt", "Партугальская"],
+    ["uk", "Украінская"], ["pl", "Польская"], ["ru", "Руская"]
+];
+const MAX_CHOICES = 10;
+const PHOTO_ATTEMPTS = 3;
+const HELP = "Напішы назву птушкі па-беларуску, па-ўкраінску, па-польску, па-руску, па-англійску, " +
+    "па-партугальску ці на латыні, і я прынясу картку.\n\nПаспрабуй: сарока, бусел, magpie";
+
+export function createTelegram(token) {
+    return async function telegram(method, params = {}) {
+        const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(params)
+        });
+        const data = await response.json();
+        if (!data.ok) throw new Error(`Telegram ${method}: ${data.description}`);
+        return data.result;
+    };
+}
+
+// Без вялікіх літар, дыякрытыкі (ў = у, ё = е, ą = a) і розных апострафаў.
+export function normalize(text) {
+    return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+        .replace(/ł/g, "l").replace(/['’ʼ`]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function distance(a, b) {
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i += 1) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j += 1) {
+            next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        row = next;
+    }
+    return row[b.length];
+}
+
+// { birds, isGuess }: isGuess — дакладнага супадзення няма, гэта падобныя назвы.
+export function search(birds, text) {
+    const query = normalize(text);
+    if (query.length < 2) return { birds: [], isGuess: false };
+    const indexed = birds.map(bird => ({
+        bird,
+        names: NAME_FIELDS.filter(field => bird[field]).map(field => normalize(bird[field]))
+    }));
+    const pick = test => indexed.filter(({ names }) => names.some(test)).map(({ bird }) => bird);
+
+    const exact = pick(name => name === query);
+    if (exact.length > 0) return { birds: exact, isGuess: false };
+    const wordStart = pick(name => ` ${name}`.includes(` ${query}`));
+    if (wordStart.length > 0) return { birds: wordStart, isGuess: false };
+    const inside = pick(name => name.includes(query));
+    if (inside.length > 0) return { birds: inside, isGuess: false };
+
+    const limit = query.length < 4 ? 0 : query.length < 7 ? 1 : 2;
+    if (limit === 0) return { birds: [], isGuess: false };
+    const close = indexed
+        .map(({ bird, names }) => ({
+            bird,
+            // Пры роўнай адлегласці поўная назва важнейшая за асобнае слова ў ёй
+            score: Math.min(...names.flatMap(name => [[name, 0], ...name.split(" ").map(word => [word, 0.5])])
+                .filter(([word]) => Math.abs(word.length - query.length) <= limit)
+                .map(([word, penalty]) => distance(word, query) + penalty))
+        }))
+        .filter(({ score }) => score <= limit + 0.5)
+        .sort((a, b) => a.score - b.score);
+    return { birds: close.map(({ bird }) => bird), isGuess: true };
+}
+
+function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function slug(bird) {
+    return bird.la.toLowerCase().replace(/ /g, "-");
+}
+
+function credit(item) {
+    return `<a href="${escapeHtml(item.page)}">${escapeHtml(item.attribution)}</a>`;
+}
+
+function beName(bird) {
+    return bird.be.replace(/\s+/g, " ");
+}
+
+function caption(bird, photo, noPhotoText) {
+    const rows = NAME_ROWS.filter(([field]) => bird[field]).map(([field, label]) => {
+        const name = escapeHtml(bird[field]);
+        return `${label}: ${field === "la" ? `<i>${name}</i>` : name}`;
+    });
+    const lines = [`<b>${escapeHtml(beName(bird))}</b>`, "", ...rows];
+    lines.push("", photo ? `Фота: ${credit(photo)}` : noPhotoText);
+    return lines.join("\n");
+}
+
+// photoIndex патрэбны, каб наступнае фота не паўтарыла гэтае.
+function keyboard(bird, photoIndex, hasOtherPhotos) {
+    const actions = [{ text: "▶ Паслухаць", callback_data: `s:${slug(bird)}` }];
+    if (hasOtherPhotos) actions.unshift({ text: "🔄 Іншае фота", callback_data: `p:${slug(bird)}:${photoIndex}` });
+    const links = [{ text: "Старонка птушкі ↗", url: `${SITE}/birds/${slug(bird)}/` }];
+    if (bird.ebird) {
+        links.push({ text: "eBird ↗", url: `https://media.ebird.org/catalog?birdOnly=true&taxonCode=${bird.ebird}` });
+    }
+    return { inline_keyboard: [actions, links] };
+}
+
+// Тыя ж правілы, што ў media.js на сайце: адкрытыя ліцэнзіі, толькі жывыя птушкі,
+// першае фота назірання, без спектраграм і GIF.
+async function loadMedia(bird, kind) {
+    if (!bird.inat) return [];
+    const filter = kind === "photo"
+        ? `&sounds=false&term_id=17&term_value_id=18&photo_license=${LICENSES.join(",")}` +
+            "&fields=(uri:!t,photos:(url:!t,attribution:!t,license_code:!t))"
+        : `&sounds=true&sound_license=${LICENSES.join(",")}` +
+            "&fields=(uri:!t,sounds:(file_url:!t,attribution:!t,license_code:!t))";
+    const response = await fetch(
+        `${INAT_API}?taxon_id=${bird.inat}&quality_grade=research&order_by=votes&per_page=30${filter}`
+    );
+    if (!response.ok) throw new Error(`iNaturalist: ${response.status}`);
+    const { results } = await response.json();
+    return results.flatMap(observation => {
+        const files = kind === "photo"
+            ? (observation.photos || []).slice(0, 1).map(item => ({ ...item, url: item.url?.replace("/square.", "/large.") }))
+            : (observation.sounds || []).map(item => ({ ...item, url: item.file_url }));
+        return files
+            .filter(item => item.url && LICENSES.includes(item.license_code))
+            .filter(item => kind !== "photo" || /\.(jpe?g|png|webp)$/i.test(item.url))
+            .map(item => ({ url: item.url, attribution: item.attribution, page: observation.uri }));
+    });
+}
+
+function shuffled(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+}
+
+export function createBot({ birds, telegram }) {
+    const findBird = name => birds.find(bird => slug(bird) === name);
+
+    // Вяртае "sent", "none" (фота няма) ці "failed".
+    // Спрабуе некалькі фота: Тэлеграм сам спампоўвае файл і часам не можа.
+    async function withPhoto(bird, skipIndex, send) {
+        const photos = (await loadMedia(bird, "photo")).map((photo, index) => ({ ...photo, index }));
+        const candidates = shuffled(photos.filter(photo => photo.index !== skipIndex)).slice(0, PHOTO_ATTEMPTS);
+        for (const photo of candidates) {
+            try {
+                await send(photo, keyboard(bird, photo.index, photos.length > 1));
+                return "sent";
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+        return photos.length === 0 ? "none" : "failed";
+    }
+
+    async function sendCard(chatId, bird) {
+        await telegram("sendChatAction", { chat_id: chatId, action: "upload_photo" }).catch(() => {});
+        const result = await withPhoto(bird, null, (photo, markup) => telegram("sendPhoto", {
+            chat_id: chatId,
+            photo: photo.url,
+            caption: caption(bird, photo),
+            parse_mode: "HTML",
+            reply_markup: markup
+        })).catch(error => console.error(error.message));
+        if (result === "sent") return;
+        // Без фота картка ўсё роўна карысная
+        await telegram("sendMessage", {
+            chat_id: chatId,
+            text: caption(bird, null, result === "none" ? "Фота няма" : "Не ўдалося загрузіць фота"),
+            parse_mode: "HTML",
+            reply_markup: keyboard(bird, null, false)
+        });
+    }
+
+    async function answerText(chatId, text) {
+        const say = (message, markup) => telegram("sendMessage", { chat_id: chatId, text: message, reply_markup: markup });
+        if (!text || text.startsWith("/")) {
+            await say(text?.startsWith("/start") ? `Прывітанне! Я ведаю ${birds.length} птушак Еўропы.\n\n${HELP}` : HELP);
+            return;
+        }
+        const found = search(birds, text.slice(0, 100));
+        if (found.birds.length === 0) {
+            await say("Такой птушкі не знайшлося. Правер назву ці паспрабуй іншую мову.");
+            return;
+        }
+        if (found.birds.length === 1 && !found.isGuess) {
+            await sendCard(chatId, found.birds[0]);
+            return;
+        }
+        const shown = found.birds.slice(0, MAX_CHOICES);
+        let title = found.isGuess ? "Дакладна такой няма. Можа, гэта:" : `Знайшлося птушак: ${found.birds.length}. Якую паказаць?`;
+        if (found.birds.length > shown.length) title += `\nТут першыя ${shown.length}, для астатніх удакладні назву.`;
+        await say(title, {
+            inline_keyboard: shown.map(bird => [{ text: `${beName(bird)} · ${bird.la}`, callback_data: `b:${slug(bird)}` }])
+        });
+    }
+
+    async function sendSound(chatId, bird) {
+        await telegram("sendChatAction", { chat_id: chatId, action: "upload_voice" }).catch(() => {});
+        const sounds = shuffled(await loadMedia(bird, "sound"));
+        if (sounds.length === 0) {
+            await telegram("sendMessage", { chat_id: chatId, text: `${beName(bird)}: запісаў голасу няма` });
+            return;
+        }
+        // Тэлеграм прайгравае толькі mp3 і m4a
+        const playable = sounds.filter(sound => /\.(mp3|m4a)(\?|$)/i.test(sound.url)).slice(0, PHOTO_ATTEMPTS);
+        for (const sound of playable) {
+            try {
+                await telegram("sendAudio", {
+                    chat_id: chatId,
+                    audio: sound.url,
+                    title: beName(bird),
+                    performer: bird.la,
+                    caption: `Запіс: ${credit(sound)}`,
+                    parse_mode: "HTML"
+                });
+                return;
+            } catch (error) {
+                console.error(error.message);
+            }
+        }
+        await telegram("sendMessage", {
+            chat_id: chatId,
+            text: `${escapeHtml(beName(bird))}: паслухаць можна тут — ${credit(sounds[0])}`,
+            parse_mode: "HTML"
+        });
+    }
+
+    async function handleButton({ id, data = "", message }) {
+        const [action, name, index] = data.split(":");
+        const bird = findBird(name);
+        const answer = text => telegram("answerCallbackQuery", { callback_query_id: id, text }).catch(() => {});
+        if (!bird || !message) {
+            await answer("Гэтая кнопка ўжо не працуе. Напішы назву птушкі яшчэ раз.");
+            return;
+        }
+        const chatId = message.chat.id;
+        if (action === "b") {
+            await answer();
+            await sendCard(chatId, bird);
+        } else if (action === "s") {
+            await answer("Шукаю запіс…");
+            await sendSound(chatId, bird).catch(async error => {
+                console.error(error.message);
+                await telegram("sendMessage", { chat_id: chatId, text: "Не ўдалося загрузіць голас. Паспрабуй яшчэ раз." });
+            });
+        } else if (action === "p") {
+            const result = await withPhoto(bird, Number(index), (photo, markup) => telegram("editMessageMedia", {
+                chat_id: chatId,
+                message_id: message.message_id,
+                media: { type: "photo", media: photo.url, caption: caption(bird, photo), parse_mode: "HTML" },
+                reply_markup: markup
+            })).catch(error => console.error(error.message));
+            await answer(result === "sent" ? undefined : "Не ўдалося загрузіць фота. Паспрабуй яшчэ раз.");
+        } else {
+            await answer();
+        }
+    }
+
+    async function handleUpdate(update) {
+        if (update.callback_query) await handleButton(update.callback_query);
+        else if (update.message?.chat.type === "private") {
+            await answerText(update.message.chat.id, update.message.text?.trim());
+        }
+    }
+
+    return { handleUpdate };
+}

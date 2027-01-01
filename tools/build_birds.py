@@ -184,6 +184,11 @@ def main():
         f"const birds = [\n{lines}\n];\n",
         encoding="utf-8",
     )
+    (ROOT / "netlify/bot/birds.mjs").write_text(
+        "// Створана tools/build_birds.py для тэлеграм-бота, не рэдагуйце ўручную.\n"
+        f"export default [\n{lines}\n];\n",
+        encoding="utf-8",
+    )
     print(f"birds.js: {len(birds)} птушак")
     write_pages(birds)
 
