@@ -462,7 +462,7 @@ const birds = [
 {"la":"Tichodroma muraria","be":"Сценалаз","en":"Wallcreeper","pt":"Trepa-fragas","pl":"pomurnik","uk":"Стінолаз","ru":"Стенолаз","ebird":"wallcr1","inat":"14840"},
 {"la":"Certhia familiaris","be":"Звычайны паўзунок","en":"Eurasian Treecreeper","pt":"Trepadeira-do-norte","pl":"pełzacz leśny","uk":"Підкоришник звичайний","ru":"Обыкновенная пищуха","ebird":"eurtre1","inat":"7450"},
 {"la":"Certhia brachydactyla","be":"Караткапальцы паўзунок","en":"Short-toed Treecreeper","pt":"Trepadeira-do-sul","pl":"pełzacz ogrodowy","uk":"Підкоришник короткопалий","ru":"Короткопалая пищуха","ebird":"shttre1","inat":"7462"},
-{"la":"Troglodytes troglodytes","be":"Крапіўнік (або валавока)","en":"Eurasian Wren","pt":"Carriça","pl":"strzyżyk","uk":"Волове очко","ru":"Крапивник","ebird":"winwre4","inat":"145363"},
+{"la":"Troglodytes troglodytes","be":"Крапіўнік (або валавока)","en":"Eurasian Wren","pt":"Carriça","pl":"strzyżyk","uk":"Волове очко","ru":"Крапивник","ebird":"winwre4","inat":"1720028"},
 {"la":"Aegithalos caudatus","be":"Сініца-апалоўнік","en":"Long-tailed Tit","pt":"Chapim-rabilongo","pl":"raniuszek","uk":"Синиця довгохвоста","ru":"Длиннохвостая синица","ebird":"lottit1","inat":"7278"},
 {"la":"Riparia riparia","be":"Ластаўка-зямлянка","en":"Sand Martin","pt":"Andorinha-das-barreiras","pl":"brzegówka","uk":"Ластівка берегова","ru":"Береговая ласточка","ebird":"banswa","inat":"11941","us":"Bank Swallow"},
 {"la":"Riparia paludicola","be":"Малая ластаўка","en":"Plain Martin","pt":"Andorinha-dos-charcos","pl":"brzegówka mała","uk":"Ластівка мала","ru":"Малая ласточка","ebird":"plamar1","inat":"11945"},
