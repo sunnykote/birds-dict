@@ -1,6 +1,6 @@
 // GET /hearts — сэрцайкі ўсіх фота, POST /hearts — паставіць ці зняць сваё.
-import { getStore } from "@netlify/blobs";
 import { countHearts, isValidVote, saveVote } from "../hearts/hearts.mjs";
+import { heartStore } from "../hearts/store.mjs";
 
 // Netlify чытае config без запуску кода, таму тут толькі простыя значэнні.
 export const config = {
@@ -9,9 +9,7 @@ export const config = {
 };
 
 export default async function handler(request, context) {
-    // У тэставых версій сайта асобнае сховішча, каб праверкі не псавалі сапраўдныя галасы.
-    const isProduction = context.deploy?.context === "production";
-    const store = getStore(isProduction ? "hearts" : "hearts-preview");
+    const store = heartStore(context);
 
     try {
         if (request.method === "GET") {
