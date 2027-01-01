@@ -71,7 +71,7 @@ function shuffledBirds() {
 // Карткі ствараюцца адзін раз, пошук толькі хавае лішнія.
 const entries = shuffledBirds().map(bird => ({
     card: createCard(bird),
-    text: searchText(["be", "la", "en", "us", "pt", "pl", "uk", "ru"].map(key => bird[key] || "").join("\n"))
+    text: searchText(["be", "la", "old", "en", "us", "pt", "pl", "uk", "ru"].map(key => bird[key] || "").join("\n"))
 }));
 birdList.append(...entries.map(entry => entry.card));
 entries.forEach(entry => photoObserver.observe(entry.card));

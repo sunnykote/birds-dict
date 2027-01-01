@@ -187,7 +187,7 @@
   <url><loc>https://european-birds.netlify.app/birds/fulica-atra/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/grus-grus/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/leucogeranus-leucogeranus/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/anthropoides-virgo/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/grus-virgo/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/tetrax-tetrax/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/otis-tarda/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/chlamydotis-undulata/</loc></url>
@@ -463,7 +463,7 @@
   <url><loc>https://european-birds.netlify.app/birds/tichodroma-muraria/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/certhia-familiaris/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/certhia-brachydactyla/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/troglodytes-troglodytes/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/nannus-troglodytes/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/aegithalos-caudatus/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/riparia-riparia/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/riparia-paludicola/</loc></url>
@@ -619,21 +619,21 @@
   <url><loc>https://european-birds.netlify.app/birds/emberiza-leucocephalos/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-cioides/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-cirlus/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-spodocephala/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-spodocephalus/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-cia/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-buchanani/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-cineracea/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-hortulana/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-caesia/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-striolata/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-pusilla/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-rustica/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-chrysophrys/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-aureola/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-melanocephala/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-bruniceps/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-rutila/</loc></url>
-  <url><loc>https://european-birds.netlify.app/birds/emberiza-schoeniclus/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/fringillaria-striolata/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-pusillus/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-rusticus/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-chrysophrys/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-aureolus/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/melophus-melanocephalus/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/melophus-bruniceps/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-rutilus/</loc></url>
+  <url><loc>https://european-birds.netlify.app/birds/schoeniclus-schoeniclus/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/emberiza-calandra/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/calcarius-lapponicus/</loc></url>
   <url><loc>https://european-birds.netlify.app/birds/plectrophenax-nivalis/</loc></url>
