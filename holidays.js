@@ -324,4 +324,4 @@ function showUpcomingHoliday() {
     box.querySelector(".holiday-credit").before(more);
 }
 
-showUpcomingHoliday();
+if (document.getElementById("holiday")) showUpcomingHoliday(); // на старонках птушак блока няма
