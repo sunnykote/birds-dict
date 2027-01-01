@@ -3,6 +3,7 @@ const NAME_ROWS = [
     ["la", "Лацінская"],
     ["en", "Англійская"],
     ["pt", "Партугальская"],
+    ["uk", "Украінская"],
     ["pl", "Польская"],
     ["ru", "Руская"]
 ];
@@ -45,16 +46,21 @@ const photoObserver = new IntersectionObserver(entries => {
     });
 }, { rootMargin: "200px" });
 
+// Апостраф набіраюць па-рознаму, таму для пошуку ўсе варыянты лічацца адным.
+function searchText(text) {
+    return text.toLowerCase().replace(/[’ʼ‘`]/g, "'");
+}
+
 // Карткі ствараюцца адзін раз, пошук толькі хавае лішнія.
 const entries = birds.map(bird => ({
     card: createCard(bird),
-    text: ["be", "la", "en", "us", "pt", "pl", "ru"].map(key => bird[key] || "").join("\n").toLowerCase()
+    text: searchText(["be", "la", "en", "us", "pt", "pl", "uk", "ru"].map(key => bird[key] || "").join("\n"))
 }));
 birdList.append(...entries.map(entry => entry.card));
 entries.forEach(entry => photoObserver.observe(entry.card));
 
 function searchBirds() {
-    const query = searchInput.value.trim().toLowerCase();
+    const query = searchText(searchInput.value.trim());
     let found = 0;
     entries.forEach(({ card, text }) => {
         const matches = text.includes(query);
